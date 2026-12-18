@@ -6,6 +6,7 @@ import { ProductCard } from './ProductCard';
 import { ProductDetail } from './ProductDetail';
 import { AuthModal } from './AuthModal';
 import { getIconComponent } from '../lib/categoryIcons';
+import { takePendingCategory, takePendingProduct } from '../lib/pendingCategory';
 
 interface Product {
   id: string;
@@ -60,6 +61,21 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({ onCartOpen }) =>
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   useEffect(() => {
+    // Suchbegriff aus der Suche auf der Startseite übernehmen
+    try {
+      const fromLanding = localStorage.getItem('glb_search');
+      if (fromLanding) {
+        setSearchQuery(fromLanding);
+        localStorage.removeItem('glb_search');
+      }
+    } catch {
+      /* ignorieren */
+    }
+
+    // Produkt aus „Nouveautés" der Startseite direkt öffnen
+    const pendingProductId = takePendingProduct();
+    if (pendingProductId) setSelectedProductId(pendingProductId);
+
     fetchCategories();
     fetchProducts();
   }, []);
@@ -100,6 +116,20 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({ onCartOpen }) =>
       });
 
       setCategories(rootCategories);
+
+      // ── Kategorie aus der Startseite übernehmen ──────────────────────────────
+      // Wurde auf der Startseite eine Kategorie-Kachel angeklickt, wird sie hier
+      // direkt ausgewählt und ihre Produkte werden angezeigt.
+      const pendingId = takePendingCategory(flat);
+      if (pendingId) {
+        setSelectedCategory(pendingId);
+        const picked = flat.find((c: Category) => c.id === pendingId);
+        if (picked?.parent_id) {
+          // Unterkategorie: Elternkategorie aufklappen, damit die Auswahl sichtbar ist
+          setExpandedCategories(new Set([picked.parent_id]));
+        }
+        window.scrollTo({ top: 0 });
+      }
     } catch (error) {
       console.error('Error fetching categories:', error);
     }
@@ -398,4 +428,5 @@ export const ProductCatalog: React.FC<ProductCatalogProps> = ({ onCartOpen }) =>
     </div>
   );
 };
+
 

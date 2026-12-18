@@ -11,8 +11,17 @@ import { CheckoutModal } from './CheckoutModal';
 interface Product {
   id: string;
   name: string;
+  name_de?: string;
+  name_fr?: string;
+  name_ln?: string;
   description: string;
+  description_de?: string;
+  description_fr?: string;
+  description_ln?: string;
   category: string;
+  category_de?: string;
+  category_fr?: string;
+  category_ln?: string;
   sale_price: number;
   condition: string;
   image_url: string;
@@ -43,8 +52,53 @@ interface ProductDetailProps {
   onCategoryFilter?: (category: string) => void;
 }
 
+// ── Übersetzte Texte für feste Beschriftungen in dieser Datei ─────────────
+// Französisch ist die Standardsprache (Fallback für alle anderen Sprachen).
+type UiLang = 'fr' | 'de' | 'ln' | 'en';
+const UI: Record<UiLang, {
+  badgeOwn: string; badgeVendor: string; badgeEbay: string;
+  ebayPriceNote: string; order: string; getQuote: string;
+  similar: string; nameAndPhoneRequired: string; waQuestion: string;
+}> = {
+  fr: {
+    badgeOwn: 'Produit GLB', badgeVendor: 'Revendeur', badgeEbay: 'Import eBay',
+    ebayPriceNote: 'Prix GLB, majoration de 20 % incluse', order: 'Commander',
+    getQuote: 'Obtenir le prix avec livraison', similar: '🔍 Produits similaires',
+    nameAndPhoneRequired: 'Veuillez indiquer votre nom et votre numéro de téléphone.',
+    waQuestion: "Bonjour GLB-Solar, j'ai des questions sur le produit :",
+  },
+  de: {
+    badgeOwn: 'GLB Produkt', badgeVendor: 'Händler', badgeEbay: 'eBay Import',
+    ebayPriceNote: 'GLB-Preis inkl. 20 % Aufschlag', order: 'Bestellen',
+    getQuote: 'Preis mit Lieferung erhalten', similar: '🔍 Ähnliche Produkte',
+    nameAndPhoneRequired: 'Bitte Name und Telefonnummer angeben.',
+    waQuestion: 'Guten Tag GLB-Solar, ich habe Fragen zum Produkt:',
+  },
+  ln: {
+    badgeOwn: 'Produit GLB', badgeVendor: 'Mosombisi', badgeEbay: 'Import eBay',
+    ebayPriceNote: 'Ntalo ya GLB, 20 % ebakisami', order: 'Somba',
+    getQuote: 'Zwa ntalo na livraison', similar: '🔍 Biloko ya ndenge moko',
+    nameAndPhoneRequired: 'Koma nkombo mpe numéro ya telefone na yo.',
+    waQuestion: 'Mbote GLB-Solar, nazali na mituna na produit oyo:',
+  },
+  en: {
+    badgeOwn: 'GLB product', badgeVendor: 'Dealer', badgeEbay: 'eBay import',
+    ebayPriceNote: 'GLB price incl. 20% surcharge', order: 'Order',
+    getQuote: 'Get price with delivery', similar: '🔍 Similar products',
+    nameAndPhoneRequired: 'Please enter your name and phone number.',
+    waQuestion: 'Hello GLB-Solar, I have questions about the product:',
+  },
+};
+
+// WhatsApp von GLB-Solar in Brazzaville (gleiche Nummer wie auf /glb-solar)
+const GLB_WHATSAPP = '242067895509';
+
+// Entfernt HTML-Reste aus importierten Feldern, z. B. '<span itemprop="name">Diesel</span>'
+const stripHtml = (v?: string | null) => (v ?? '').replace(/<[^>]*>/g, '').trim();
+
 export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose }) => {
-  const { t, language } = useLanguage();
+  const { t, language, formatPrice } = useLanguage();
+  const ui = UI[(['fr', 'de', 'ln', 'en'] as const).includes(language as UiLang) ? (language as UiLang) : 'fr'];
   const { user } = useAuth();
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
@@ -99,6 +153,26 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
       )
     : [];
 
+  // ── Übersetzte Produktfelder: zuerst die gewählte Sprache, dann Französisch,
+  // zuletzt das Originalfeld (oft Deutsch, z. B. bei ADEMAX/eBay-Importen)
+  const pick = (field: 'name' | 'description' | 'category'): string => {
+    if (!product) return '';
+    const p = product as unknown as Record<string, string | undefined>;
+    return stripHtml(p[`${field}_${language}`]) || stripHtml(p[`${field}_fr`]) || stripHtml(p[field]);
+  };
+  const productName = pick('name');
+  const productDescription = pick('description');
+  const localizedCategory = product
+    ? stripHtml((product as unknown as Record<string, string | undefined>)[`category_${language}`]) ||
+      stripHtml(product.category_fr)
+    : '';
+  const categoryLabel = localizedCategory || (product ? t(stripHtml(product.category)) : '');
+
+  const openWhatsApp = () => {
+    const msg = encodeURIComponent(`${ui.waQuestion} ${productName}`);
+    window.open(`https://wa.me/${GLB_WHATSAPP}?text=${msg}`, '_blank');
+  };
+
   useEffect(() => {
     fetchProductDetails();
     fetchReviews();
@@ -118,7 +192,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
   const fetchSimilarProducts = async (category: string) => {
     const { data } = await supabase
       .from('products')
-      .select('id, name, name_fr, name_de, sale_price, image_url, source_type')
+      .select('id, name, name_fr, name_de, name_ln, sale_price, image_url, source_type')
       .eq('stock_status', 'available')
       .eq('category', category)
       .neq('id', productId)
@@ -167,14 +241,13 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
   const handleAskQuestion = async () => {
     if (!userQuestion.trim() || !product || !user) return;
     if (questionCount >= 3) {
-      const whatsappMsg = encodeURIComponent(`Bonjour, j'ai des questions sur le produit: ${product.name}`);
-      window.open(`https://wa.me/?text=${whatsappMsg}`, '_blank');
+      openWhatsApp();
       return;
     }
     setChatLoading(true);
     try {
       const newUserMessage: ChatMessage = { role: 'user', content: userQuestion, timestamp: Date.now() };
-      const response = await chatWithProduct(product.name, product.description || '', chatMessages, userQuestion);
+      const response = await chatWithProduct(productName, productDescription || '', chatMessages, userQuestion);
       const newAssistantMessage: ChatMessage = { role: 'assistant', content: response, timestamp: Date.now() };
       const updatedMessages = [...chatMessages, newUserMessage, newAssistantMessage];
       const updatedCount = questionCount + 1;
@@ -222,7 +295,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
 
   const handleSubmitQuote = async () => {
     if (!quoteForm.customer_name || !quoteForm.customer_phone) {
-      alert('Bitte Name und Telefonnummer angeben.');
+      alert(ui.nameAndPhoneRequired);
       return;
     }
     setQuoteLoading(true);
@@ -246,9 +319,9 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
   const SourceBadge = () => {
     if (!product) return null;
     const badges = {
-      own:    { label: 'GLB Produkt', color: 'bg-[#0A5EB0] text-white' },
-      vendor: { label: 'Händler',     color: 'bg-[#00A86B] text-white' },
-      ebay:   { label: 'eBay Import', color: 'bg-orange-500 text-white' },
+      own:    { label: ui.badgeOwn,    color: 'bg-[#0A5EB0] text-white' },
+      vendor: { label: ui.badgeVendor, color: 'bg-[#00A86B] text-white' },
+      ebay:   { label: ui.badgeEbay,   color: 'bg-orange-500 text-white' },
     };
     const b = badges[product.source_type] || badges.own;
     return <span className={`text-xs font-bold px-2 py-1 rounded-full ${b.color}`}>{b.label}</span>;
@@ -269,9 +342,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
               className="w-full flex items-center justify-center gap-2 py-3 bg-orange-500 hover:bg-orange-600 text-white rounded-lg font-bold transition text-sm"
             >
               <FileText className="w-4 h-4" />
-              {language === 'de' ? 'Preis mit Lieferung erhalten'
-                : language === 'ln' ? 'Zwa prix na livraison'
-                : 'Obtenir le prix avec livraison'}
+              {ui.getQuote}
             </button>
           )}
           {showQuoteForm && !quoteSent && (
@@ -317,11 +388,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
           className="w-full flex items-center justify-center gap-2 py-3 bg-[#009543] hover:bg-[#007a36] text-white rounded-lg font-bold transition text-sm shadow-md"
         >
           <ShoppingCart className="w-5 h-5" />
-          <span>
-            {language === 'de' ? 'Commander'
-              : language === 'ln' ? 'Singa'
-              : 'Commander'}
-          </span>
+          <span>{ui.order}</span>
         </button>
         {user && (
           <button onClick={() => setShowChat(!showChat)}
@@ -375,12 +442,12 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
                 {galleryImages.length > 0 && !imageError ? (
                   <img
                     src={galleryImages[activeImageIndex] ?? galleryImages[0]}
-                    alt={product.name}
+                    alt={productName}
                     className="absolute inset-0 w-full h-full object-cover"
                     onError={() => setImageError(true)}
                   />
                 ) : (
-                  <img src={fallbackImage} alt={product.name}
+                  <img src={fallbackImage} alt={productName}
                     className="absolute inset-0 w-full h-full object-cover" />
                 )}
               </div>
@@ -398,7 +465,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
                     >
                       <img
                         src={thumbErrors.has(idx) ? fallbackImage : img}
-                        alt={`${product.name} ${idx + 1}`}
+                        alt={`${productName} ${idx + 1}`}
                         className="w-full h-full object-cover"
                         onError={() => setThumbErrors(prev => new Set(prev).add(idx))}
                       />
@@ -411,13 +478,13 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
             {/* Infos */}
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-2">
-                <span className="text-xs text-[#0099CC] uppercase font-bold">{t(product.category)}</span>
+                <span className="text-xs text-[#0099CC] uppercase font-bold">{categoryLabel}</span>
                 <span className="text-gray-300">•</span>
                 <span className="text-xs text-[#F4B400] font-bold bg-[#F4B400] bg-opacity-10 px-2 py-0.5 rounded">{t(product.condition)}</span>
                 <SourceBadge />
               </div>
 
-              <h1 className="text-lg sm:text-2xl font-bold text-[#1C1C1C] mb-2 sm:mb-3 leading-tight">{product.name}</h1>
+              <h1 className="text-lg sm:text-2xl font-bold text-[#1C1C1C] mb-2 sm:mb-3 leading-tight">{productName}</h1>
 
               {averageRating > 0 && (
                 <div className="flex items-center gap-2 mb-2">
@@ -432,16 +499,16 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
 
               <div className="mb-3 sm:mb-4">
                 <h3 className="text-sm font-bold text-[#1C1C1C] mb-1">{t('description')}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed line-clamp-4 sm:line-clamp-none">{product.description}</p>
+                <p className="text-gray-600 text-sm leading-relaxed line-clamp-4 sm:line-clamp-none whitespace-pre-line">{productDescription}</p>
               </div>
 
               {/* Preis */}
               <div className="text-2xl sm:text-3xl font-bold text-[#00A86B] mb-3 sm:mb-4">
                 {product.sale_price > 0
-                  ? `${product.sale_price.toFixed(2)} €`
+                  ? formatPrice(product.sale_price)
                   : <span className="text-xl text-gray-400">–</span>}
                 {product.source_type === 'ebay' && (
-                  <span className="block text-xs text-orange-500 font-normal mt-0.5">GLB-Preis inkl. 20% Aufschlag</span>
+                  <span className="block text-xs text-orange-500 font-normal mt-0.5">{ui.ebayPriceNote}</span>
                 )}
               </div>
 
@@ -503,7 +570,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
                       </button>
                     </div>
                   ) : (
-                    <button onClick={() => { const msg = encodeURIComponent(`Bonjour, questions sur: ${product.name}`); window.open(`https://wa.me/?text=${msg}`, '_blank'); }}
+                    <button onClick={openWhatsApp}
                       className="w-full py-2 bg-[#DC241F] text-white rounded-lg text-sm font-medium">
                       {t('contact_support')}
                     </button>
@@ -517,13 +584,11 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
           {product.source_type === 'ebay' && similarProducts.length > 0 && (
             <div className="border-t pt-4 mb-4">
               <h3 className="text-base font-bold text-[#1C1C1C] mb-3">
-                {language === 'de' ? '🔍 Ähnliche Produkte'
-                  : language === 'ln' ? '🔍 Biloko ya ndenge moko'
-                  : '🔍 Produits similaires'}
+                {ui.similar}
               </h3>
               <div className="grid grid-cols-3 gap-2">
                 {similarProducts.map(p => {
-                  const name = p[`name_${language}`] || p.name;
+                  const name = p[`name_${language}`] || p.name_fr || p.name;
                   return (
                     <div
                       key={p.id}
@@ -540,7 +605,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
                       </div>
                       <div className="p-2">
                         <p className="text-xs font-semibold text-gray-800 line-clamp-2 leading-tight">{name}</p>
-                        <p className="text-xs font-bold text-[#0A5EB0] mt-1">{p.sale_price.toFixed(0)} €</p>
+                        <p className="text-xs font-bold text-[#0A5EB0] mt-1">{formatPrice(p.sale_price)}</p>
                       </div>
                     </div>
                   );
@@ -619,7 +684,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
           onClose={() => setShowCheckout(false)}
           singleProduct={{
             id: product.id,
-            name: product.name,
+            name: productName,
             sale_price: product.sale_price,
             source_type: product.source_type,
           }}
@@ -628,4 +693,5 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
     </div>
   );
 };
+
 

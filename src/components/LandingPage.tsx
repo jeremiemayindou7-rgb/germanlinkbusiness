@@ -1,5 +1,24 @@
-import React, { useState, useEffect } from 'react';
-import { X, ChevronDown } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  X, ChevronDown, Search, ShoppingCart, Globe, ArrowRight,
+  ShieldCheck, Handshake, Truck, Headphones, Sun, Tractor, Snowflake, Wrench,
+} from 'lucide-react';
+import { setPendingCategory, setPendingProduct } from '../lib/pendingCategory';
+import { supabase } from '../lib/supabase';
+
+// ─── Produkte für „Nouveautés" ────────────────────────────────────────────────
+// Kommen direkt aus der Tabelle `products`: die neuesten verfügbaren Produkte,
+// mit denselben Regeln wie im Katalog (ProductCatalog.tsx).
+interface NewProduct {
+  id: string;
+  name: string;
+  name_de?: string | null;
+  name_fr?: string | null;
+  name_ln?: string | null;
+  sale_price: number | null;
+  image_url: string | null;
+}
+const NEW_PRODUCTS_LIMIT = 8;
 
 interface LandingPageProps {
   onGetStarted: () => void;
@@ -8,24 +27,56 @@ interface LandingPageProps {
 
 type Language = 'de' | 'fr' | 'ln' | 'en';
 
-
-// Foto der Installation aus dem GLB-Solar-Pilotprojekt.
-// Sobald das echte Bild vorliegt, hier den Pfad eintragen (z. B. '/glb-solar/pilot.jpg').
+// Bild im Hero (rechts, hinter der gelben Schräge).
 const SOLAR_PILOT_PHOTO = '/glb-solar/startseite.jpg';
+
+// Bilder der vier Kategorie-Kacheln. Fehlt ein Bild, bleibt eine farbige Fläche.
+const CATEGORY_IMAGES = [
+  '/categories/solaire-energie.png',
+  '/categories/agriculture.png',
+  '/categories/refrigeration.png',
+  '/categories/outils-machines.png',
+];
+const CATEGORY_TINTS = ['#DCE6F2', '#DDEBDD', '#E2EEF4', '#EFE8DA'];
+const CATEGORY_ICONS = [Sun, Tractor, Snowflake, Wrench];
+
+// Name der Kategorie, wie er in der Datenbank steht (name_fr).
+// Darüber findet die Kategorieseite die richtige Kategorie-ID.
+const CATEGORY_KEYS = [
+  'Solaire & Énergie',
+  'Agriculture & Agrotechnique',
+  'Réfrigération & Équipement de marché',
+  'Outils & Machines',
+];
+
+// Seiten der App (wie '#system' für GLB Solar)
+const VIEW_CATEGORIES = 'dashboard';   // Kategorieseite mit Produkten
+const VIEW_OCCASION = 'marketplace';   // Occasion d'Europe → /#marketplace
+
+const LANG_LABELS: Record<Language, string> = { fr: 'Français', de: 'Deutsch', ln: 'Lingala', en: 'English' };
 
 const translations = {
   de: {
-    languageNames: { de: 'Deutsch', fr: 'Français', ln: 'Lingala' },
-    nav: { howItWorks: 'Wie es funktioniert', categories: 'Produkte', seller: 'Verkäufer', trust: 'Über uns' },
+    nav: { home: 'Start', products: 'Produkte', occasion: 'Gebraucht aus Europa', solar: 'GLB Solar', partner: 'Partner werden', help: 'Hilfe', search: 'Produkt suchen…', cart: 'Warenkorb', language: 'Sprache' },
     hero: {
-      tag: 'Deutschland → Kongo',
       title: 'Produkte aus Deutschland.',
-      titleAccent: 'Direkt nach Kongo.',
-      subtitle: 'Kaufen, verkaufen und versenden Sie Produkte aus Deutschland – direkt und dokumentiert zwischen Deutschland und dem Kongo.',
+      titleAccent: 'Direkt in den Kongo.',
+      subtitle: 'Mehr als ein Lieferant. Ihr Handelspartner zwischen Deutschland und dem Kongo.',
+      text: 'Von der Beschaffung bis zur Lieferung verbindet GLB deutsche Lieferanten mit dem kongolesischen Markt.',
+      btnProducts: 'Produkte entdecken',
+      btnSolar: 'Solarsysteme ansehen',
+      photoAlt: 'GLB-Solarsystem',
       btn1: 'Produkte kaufen',
       btn2: 'Produkte verkaufen',
       btn3: 'Container versenden',
     },
+    categories: {
+      title: 'Unsere Kategorien',
+      see: 'Produkte ansehen',
+      items: ['Solar & Energie', 'Landwirtschaft & Agrartechnik', 'Kühlung & Marktausstattung', 'Werkzeuge & Maschinen'],
+    },
+    news: { title: 'Neuheiten', seeAll: 'Alle Neuheiten ansehen', badge: 'Neu', from: 'Ab', onRequest: 'Preis auf Anfrage', view: 'Produkt ansehen' },
+    trust: ['Auswahl aus Deutschland & Europa', 'Neu & geprüfte Gebrauchtware', 'Lieferung nach Afrika', 'GLB-Kundenservice'],
     energyDay: {
       badge: 'Sonderevent',
       title: 'GLB Energy Day',
@@ -33,62 +84,59 @@ const translations = {
       cta: 'Broschüre ansehen',
       close: 'Schließen',
     },
-    solar: {
-      badge: 'Erster Partner · GLB Solar',
-      title: 'Sie kaufen keine Solaranlage.',
-      titleAccent: 'Sie kaufen eine Maschine, die jeden Tag Energie produziert.',
-      text: 'Mehr Strom für Ihr Zuhause. Mehr Sicherheit für Ihre Familie. Mehr Möglichkeiten für Ihr Geschäft.',
-      text2: 'Denn wer seine eigene Energie produziert, kontrolliert seine Zukunft.',
-      btnKit: 'Solarsysteme ansehen',
-      point1Title: 'Ein Konto, das die Sonne jeden Tag auffüllt.',
-      point1Text: 'Die Sonne füllt es jeden Morgen auf. Sie heben Ihre Energie ab, ohne Gebühren und ohne Treibstoff.',
-      point2Title: 'Seien Sie der, der das Haus schützt.',
-      point2Text: 'Wenn das Viertel dunkel wird, bleibt bei Ihnen das Licht an und das Geschäft läuft weiter.',
-      photoAlt: 'Installation aus dem GLB-Solar-Pilotprojekt',
-      photoSoon: 'Fotos vom GLB-Solar-Pilotprojekt folgen',
-    },
     platform: {
       tag: 'Die Mission von GLB',
       title: 'Eine Brücke produziert nichts. Sie macht alles möglich.',
-      text: 'GLB ist diese Brücke zwischen hochwertiger Technologie und denen, die Afrika aufbauen. Jedes gelieferte System ist ein weiterer Stein: eine Werkstatt, die nicht mehr stillsteht, eine Schule, die beleuchtet bleibt, ein Geschäft, das seine Kunden behält.',
-      steps: [
-        { num: '01', title: 'Sie bestellen auf GLB', desc: 'Eine Plattform für alle Produkte und alle Partner.' },
-        { num: '02', title: 'Der Partner vor Ort meldet sich', desc: 'Er bestätigt Ihre Bestellung, ergänzt Transport und Steuern, stellt die Rechnung und erhält Ihre Zahlung.' },
-        { num: '03', title: 'GLB liefert aus Deutschland', desc: 'Einkauf bei Lieferanten in Deutschland und Versand in den Kongo. Unser Partner übergibt Ihnen das Produkt.' },
+      text: 'GermanLink Business (GLB) verbindet deutsches Know-how mit denen, die Afrika aufbauen. Jedes gelieferte System ist ein weiterer Stein: eine Werkstatt, die läuft, eine beleuchtete Schule, ein Geschäft, das geöffnet bleibt.',
+      text2: 'Wir liefern nicht nur Produkte. Wir verbinden Märkte und begleiten Projekte.',
+      commitmentsTag: 'Unsere Verpflichtungen',
+      partnersTag: 'Unsere lokalen Partner',
+      commitments: [
+        { label: '01 · Unsere Lösungen', title: 'Lösungen für den kongolesischen Markt.', desc: 'Produkte, Geräte und Technologien aus Deutschland, von der Beschaffung bis zur Logistik.' },
+        { label: '02 · Deutsche Unternehmen', title: 'Zugang zum kongolesischen Markt.', desc: 'Neue Absatzmärkte und dauerhafte Handelsbeziehungen.' },
+        { label: '03 · Kunden im Kongo', title: 'Deutschland in Ihrer Reichweite.', desc: 'Eine strukturierte Bestellung und Begleitung vor Ort bis zur Übergabe der Produkte.' },
+        { label: '04 · Partnerschaften', title: 'Gemeinsam neue Chancen schaffen.', desc: 'Ein Netzwerk aus Handels-, Logistik-, Technik- und Finanzpartnern für ein nachhaltiges, transparentes Modell.' },
       ],
       active: 'Aktiv',
       soon: 'Demnächst',
       partners: [
         { title: 'GLB Solar', desc: 'Energielösungen. Partner: GLB-Solar.' },
-        { title: 'Reifen', desc: 'Öffnet, sobald ein Partner feststeht.' },
-        { title: 'Landmaschinen', desc: 'Öffnet, sobald ein Partner feststeht.' },
+        { title: 'GLB Pneus', desc: 'Öffnet, sobald ein Partner feststeht.' },
+        { title: 'GLB Agricoles', desc: 'Öffnet, sobald ein Partner feststeht.' },
       ],
       partnerLine: 'Partner im Kongo: GLB-Solar',
     },
-    cta: {
-      btn3: 'Kontakt aufnehmen',
-    },
+    cta: { btn3: 'Kontakt aufnehmen' },
     footer: {
       tagline: 'Produkte aus Deutschland für den Kongo',
       contact: 'Kontakt',
       agb: 'AGB & Lieferbedingungen',
       how: 'So funktioniert GLB',
       about: 'Über GLB',
-      copyright: '2026 GermanLink Business GmbH i. G.',
+      copyright: '2026 GermanBusiness Link GmbH i. G.',
     },
   },
   fr: {
-    languageNames: { de: 'Allemand', fr: 'Français', ln: 'Lingala' },
-    nav: { howItWorks: 'Comment ça marche', categories: 'Produits', seller: 'Vendeurs', trust: 'À propos' },
+    nav: { home: 'Accueil', products: 'Produits', occasion: "Occasion d'Europe", solar: 'GLB Solar', partner: 'Devenir partenaire', help: 'Aide', search: 'Rechercher un produit…', cart: 'Panier', language: 'Langue' },
     hero: {
-      tag: 'Allemagne → Congo',
       title: 'Produits d’Allemagne.',
       titleAccent: 'Directement au Congo.',
-      subtitle: "Achetez, vendez et expédiez des produits d'Allemagne — directement et avec suivi entre l'Allemagne et le Congo.",
+      subtitle: "Bien plus qu'un fournisseur. Votre partenaire commercial entre l'Allemagne et le Congo.",
+      text: "De l'approvisionnement à la livraison, GLB relie les fournisseurs allemands au marché congolais.",
+      btnProducts: 'Découvrir les produits',
+      btnSolar: 'Voir les systèmes solaires',
+      photoAlt: 'Système solaire GLB',
       btn1: 'Acheter des produits',
       btn2: 'Vendre des produits',
       btn3: 'Expédier un colis',
     },
+    categories: {
+      title: 'Explorez nos catégories',
+      see: 'Voir les produits',
+      items: ['Solaire & Énergie', 'Agriculture & Agrotechnique', 'Réfrigération & Équipement de marché', 'Outils & Machines'],
+    },
+    news: { title: 'Nouveautés', seeAll: 'Voir toutes les nouveautés', badge: 'Nouveau', from: 'À partir de', onRequest: 'Prix sur demande', view: 'Voir le produit' },
+    trust: ['Sélection Allemagne & Europe', 'Neuf & Occasion contrôlée', "Livraison vers l'Afrique", 'Assistance GLB'],
     energyDay: {
       badge: 'Événement spécial',
       title: 'GLB Energy Day',
@@ -96,62 +144,59 @@ const translations = {
       cta: 'Voir la brochure',
       close: 'Fermer',
     },
-    solar: {
-      badge: 'Premier partenaire · GLB Solar',
-      title: 'Vous n’achetez pas une installation solaire.',
-      titleAccent: 'Vous achetez une machine qui produit de l’énergie chaque jour.',
-      text: 'Plus d’électricité pour votre maison. Plus de sécurité pour votre famille. Plus de possibilités pour votre commerce.',
-      text2: 'Car celui qui produit sa propre énergie contrôle son avenir.',
-      btnKit: 'Voir les systèmes solaires',
-      point1Title: 'Un compte que le soleil remplit chaque jour.',
-      point1Text: 'Le soleil le recharge chaque matin. Vous retirez votre énergie sans frais et sans carburant.',
-      point2Title: 'Soyez celui qui protège la maison.',
-      point2Text: "Quand le quartier s'éteint, chez vous la lumière reste et le commerce continue.",
-      photoAlt: 'Installation du projet pilote GLB Solar',
-      photoSoon: 'Photos du projet pilote GLB Solar à venir',
-    },
     platform: {
       tag: 'La mission de GLB',
       title: 'Un pont ne produit rien. Il rend tout possible.',
-      text: "GLB est ce pont entre la technologie de qualité et ceux qui construisent l'Afrique. Chaque système livré est une pierre de plus : un atelier qui ne s'arrête plus, une école qui reste éclairée, un commerce qui garde ses clients.",
-      steps: [
-        { num: '01', title: 'Vous commandez sur GLB', desc: 'Une seule plateforme pour tous les produits et tous les partenaires.' },
-        { num: '02', title: 'Le partenaire local vous contacte', desc: 'Il confirme votre commande, ajoute le transport et les taxes, établit la facture et reçoit votre paiement.' },
-        { num: '03', title: "GLB livre depuis l'Allemagne", desc: "Achat chez des fournisseurs en Allemagne et expédition au Congo. Notre partenaire vous remet le produit." },
+      text: "GermanLink Business (GLB) relie le savoir-faire allemand à ceux qui construisent l'Afrique. Chaque système livré est une pierre de plus : un atelier qui tourne, une école éclairée, un commerce qui reste ouvert.",
+      text2: 'Nous ne livrons pas seulement des produits. Nous connectons des marchés et accompagnons des projets.',
+      commitmentsTag: 'Nos engagements',
+      partnersTag: 'Nos partenaires locaux',
+      commitments: [
+        { label: '01 · Nos solutions', title: 'Des solutions adaptées au marché congolais.', desc: "Produits, équipements et technologies d'Allemagne, de l'approvisionnement à la logistique." },
+        { label: '02 · Entreprises allemandes', title: 'Un accès au marché congolais.', desc: 'De nouveaux débouchés et des relations commerciales durables.' },
+        { label: '03 · Clients au Congo', title: "L'Allemagne à votre portée.", desc: "Une commande structurée et un accompagnement local jusqu'à la remise des produits." },
+        { label: '04 · Partenariats', title: 'Construisons ensemble de nouvelles opportunités.', desc: 'Un réseau de partenaires commerciaux, logistiques, techniques et financiers, pour un modèle durable et transparent.' },
       ],
       active: 'Actif',
       soon: 'À venir',
       partners: [
         { title: 'GLB Solar', desc: "Solutions d'énergie. Partenaire : GLB-Solar." },
-        { title: 'Pneus', desc: "Ouvert dès qu'un partenaire est confirmé." },
-        { title: 'Machines agricoles', desc: "Ouvert dès qu'un partenaire est confirmé." },
+        { title: 'GLB Pneus', desc: "Ouvert dès qu'un partenaire est confirmé." },
+        { title: 'GLB Agricoles', desc: "Ouvert dès qu'un partenaire est confirmé." },
       ],
       partnerLine: 'Partenaire au Congo : GLB-Solar',
     },
-    cta: {
-      btn3: 'Nous contacter',
-    },
+    cta: { btn3: 'Nous contacter' },
     footer: {
       tagline: 'Des produits d’Allemagne pour le Congo',
       contact: 'Contact',
       agb: 'CGV & Conditions de livraison',
       how: 'Comment fonctionne GLB',
       about: 'À propos de GLB',
-      copyright: '2026 GermanLink Business GmbH i. G.',
+      copyright: '2026 GermanBusiness Link GmbH i. G.',
     },
   },
   ln: {
-    languageNames: { de: 'Allemand', fr: 'Français', ln: 'Lingala' },
-    nav: { howItWorks: 'Ndenge esalaka', categories: 'Biloko', seller: 'Ba vendeurs', trust: 'Biso' },
+    nav: { home: 'Ebandeli', products: 'Biloko', occasion: 'Occasion ya Europe', solar: 'GLB Solar', partner: 'Koma partenaire', help: 'Lisalisi', search: 'Luka eloko…', cart: 'Panier', language: 'Monoko' },
     hero: {
-      tag: 'Allemagne → Congo',
       title: 'Biloko ya Allemagne.',
       titleAccent: 'Directement na Congo.',
-      subtitle: 'Somba, teka mpe tinda biloko ya Allemagne — directement mpe na suivi entre Allemagne mpe Congo.',
+      subtitle: 'Koleka fournisseur. Partenaire na yo ya mombongo kati na Allemagne mpe Congo.',
+      text: 'Banda achat tii livraison, GLB ekangisaka ba fournisseurs ya Allemagne na zando ya Congo.',
+      btnProducts: 'Tala biloko',
+      btnSolar: 'Tala ba système solaire',
+      photoAlt: 'Système solaire ya GLB',
       btn1: 'Somba biloko',
       btn2: 'Teka biloko',
       btn3: 'Tinda colis',
     },
+    categories: {
+      title: 'Tala ba catégories na biso',
+      see: 'Tala biloko',
+      items: ['Solaire & Énergie', 'Bilanga & Agrotechnique', 'Frigo & Biloko ya zando', 'Bisaleli & Machines'],
+    },
+    news: { title: 'Biloko ya sika', seeAll: 'Tala biloko nyonso ya sika', badge: 'Ya sika', from: 'Kobanda', onRequest: 'Ntalo na demande', view: 'Tala eloko' },
+    trust: ['Eponami na Allemagne & Europe', 'Ya sika & Occasion etalami', 'Livraison na Afrique', 'Lisalisi ya GLB'],
     energyDay: {
       badge: 'Événement ya spéciale',
       title: 'GLB Energy Day',
@@ -159,62 +204,59 @@ const translations = {
       cta: 'Tala brochure',
       close: 'Kanga',
     },
-    solar: {
-      badge: 'Partenaire ya liboso · GLB Solar',
-      title: 'Ozali kosomba installation solaire te.',
-      titleAccent: 'Ozali kosomba machine oyo ebimisaka énergie mokolo na mokolo.',
-      text: 'Courant mingi pona ndako na yo. Sécurité mingi pona libota na yo. Ba possibilités mingi pona mombongo na yo.',
-      text2: 'Pamba te moto oyo abimisaka énergie na ye moko akambaka avenir na ye.',
-      btnKit: 'Tala ba système solaire',
-      point1Title: 'Compte oyo moi etondisaka mokolo na mokolo.',
-      point1Text: 'Moi etondisaka yango ntongo nyonso. Ozwaka énergie na yo kozanga frais mpe kozanga carburant.',
-      point2Title: 'Zala moto oyo abatelaka ndako.',
-      point2Text: 'Tango quartier ekufi moto, epai na yo lumière etikali mpe commerce ekobi.',
-      photoAlt: 'Installation ya projet pilote GLB Solar',
-      photoSoon: 'Ba photos ya projet pilote GLB Solar ekoya',
-    },
     platform: {
       tag: 'Mission ya GLB',
       title: 'Pont esalaka eloko te. Esalaka ete nyonso ekoka kosalema.',
-      text: 'GLB ezali pont wana kati na technologie ya qualité mpe baoyo bazali kotonga Afrique. Système moko na moko oyo tokabi ezali libanga moko lisusu: atelier oyo etelemaka lisusu te, eteyelo oyo etikali na lumière, commerce oyo ebatelaka ba clients na yango.',
-      steps: [
-        { num: '01', title: 'Okomandi na GLB', desc: 'Plateforme moko pona biloko nyonso mpe ba partenaires nyonso.' },
-        { num: '02', title: 'Partenaire ya mboka akobenga yo', desc: 'Andimi commande na yo, abakisi transport mpe taxes, asali facture mpe azwi paiement na yo.' },
-        { num: '03', title: 'GLB etindi banda Allemagne', desc: 'Achat epai ya ba fournisseurs na Allemagne mpe envoi na Congo. Partenaire na biso apesi yo eloko.' },
+      text: 'GermanLink Business (GLB) ekangisaka mayele ya Allemagne na baoyo bazali kotonga Afrique. Système moko na moko oyo tokabi ezali libanga moko lisusu: atelier oyo ezali kosala, eteyelo oyo ezali na lumière, commerce oyo etikali polele.',
+      text2: 'Tozali kaka kotinda biloko te. Tokangisaka ba zando mpe tosungaka ba projets.',
+      commitmentsTag: 'Bilaka na biso',
+      partnersTag: 'Ba partenaires na biso na mboka',
+      commitments: [
+        { label: '01 · Ba solutions na biso', title: 'Ba solutions oyo ekoki na zando ya Congo.', desc: 'Biloko, bisaleli mpe ba technologies ya Allemagne, banda achat tii logistique.' },
+        { label: '02 · Ba entreprises ya Allemagne', title: 'Nzela ya kokota na zando ya Congo.', desc: 'Ba zando ya sika mpe boyokani ya mombongo oyo ewumelaka.' },
+        { label: '03 · Ba clients na Congo', title: 'Allemagne pene na yo.', desc: 'Commande oyo ebongisami malamu mpe lisalisi na mboka tii ozwa biloko na yo.' },
+        { label: '04 · Ba partenariats', title: 'Totonga elongo ba opportunités ya sika.', desc: 'Réseau ya ba partenaires ya mombongo, logistique, technique mpe finance pona modèle ya sembo mpe oyo ewumelaka.' },
       ],
       active: 'Ezali kosala',
       soon: 'Ekoya',
       partners: [
         { title: 'GLB Solar', desc: 'Ba solutions ya énergie. Partenaire: GLB-Solar.' },
-        { title: 'Ba pneus', desc: 'Ekofungwama soki partenaire andimami.' },
-        { title: 'Machines ya agriculture', desc: 'Ekofungwama soki partenaire andimami.' },
+        { title: 'GLB Pneus', desc: 'Ekofungwama soki partenaire andimami.' },
+        { title: 'GLB Agricoles', desc: 'Ekofungwama soki partenaire andimami.' },
       ],
       partnerLine: 'Partenaire na Congo: GLB-Solar',
     },
-    cta: {
-      btn3: 'Samba biso',
-    },
+    cta: { btn3: 'Samba biso' },
     footer: {
       tagline: 'Biloko ya Allemagne pona Congo',
       contact: 'Contact',
       agb: 'Mibeko ya vente & livraison',
       how: 'Ndenge GLB esalaka',
       about: 'Biso GLB',
-      copyright: '2026 GermanLink Business GmbH i. G.',
+      copyright: '2026 GermanBusiness Link GmbH i. G.',
     },
   },
   en: {
-    languageNames: { de: 'German', fr: 'French', ln: 'Lingala', en: 'English' },
-    nav: { howItWorks: 'How it works', categories: 'Products', seller: 'Sellers', trust: 'About us' },
+    nav: { home: 'Home', products: 'Products', occasion: 'Used from Europe', solar: 'GLB Solar', partner: 'Become a partner', help: 'Help', search: 'Search for a product…', cart: 'Cart', language: 'Language' },
     hero: {
-      tag: 'Germany → Congo',
       title: 'Products from Germany.',
       titleAccent: 'Direct to the Congo.',
-      subtitle: 'Buy, sell and ship products from Germany — direct and documented between Germany and the Congo.',
+      subtitle: 'More than a supplier. Your trading partner between Germany and the Congo.',
+      text: 'From sourcing to delivery, GLB connects German suppliers with the Congolese market.',
+      btnProducts: 'Discover products',
+      btnSolar: 'See the solar systems',
+      photoAlt: 'GLB solar system',
       btn1: 'Buy products',
       btn2: 'Sell products',
       btn3: 'Ship a container',
     },
+    categories: {
+      title: 'Explore our categories',
+      see: 'See products',
+      items: ['Solar & Energy', 'Agriculture & Agritech', 'Refrigeration & Market Equipment', 'Tools & Machines'],
+    },
+    news: { title: 'New arrivals', seeAll: 'See all new arrivals', badge: 'New', from: 'From', onRequest: 'Price on request', view: 'View product' },
+    trust: ['Selected in Germany & Europe', 'New & inspected used', 'Delivery to Africa', 'GLB support'],
     energyDay: {
       badge: 'Special event',
       title: 'GLB Energy Day',
@@ -222,51 +264,89 @@ const translations = {
       cta: 'View brochure',
       close: 'Close',
     },
-    solar: {
-      badge: 'First partner · GLB Solar',
-      title: 'You are not buying a solar installation.',
-      titleAccent: 'You are buying a machine that produces energy every day.',
-      text: 'More power for your home. More security for your family. More opportunities for your business.',
-      text2: 'Because whoever produces their own energy controls their future.',
-      btnKit: 'See the solar systems',
-      point1Title: 'An account the sun refills every day.',
-      point1Text: 'The sun tops it up every morning. You withdraw your energy with no fees and no fuel.',
-      point2Title: 'Be the one who protects the home.',
-      point2Text: 'When the neighbourhood goes dark, your lights stay on and your business keeps going.',
-      photoAlt: 'Installation from the GLB Solar pilot project',
-      photoSoon: 'Photos from the GLB Solar pilot project coming soon',
-    },
     platform: {
       tag: 'The GLB mission',
       title: 'A bridge produces nothing. It makes everything possible.',
-      text: 'GLB is that bridge between quality technology and the people building Africa. Every system delivered is one more stone: a workshop that no longer stops, a school that stays lit, a shop that keeps its customers.',
-      steps: [
-        { num: '01', title: 'You order on GLB', desc: 'One platform for all products and all partners.' },
-        { num: '02', title: 'The local partner contacts you', desc: 'They confirm your order, add transport and taxes, issue the invoice and receive your payment.' },
-        { num: '03', title: 'GLB delivers from Germany', desc: 'Purchasing from suppliers in Germany and shipping to the Congo. Our partner hands over the product.' },
+      text: 'GermanLink Business (GLB) connects German know-how with the people building Africa. Every system delivered is one more stone: a workshop that keeps running, a school that stays lit, a shop that stays open.',
+      text2: "We don't just deliver products. We connect markets and support projects.",
+      commitmentsTag: 'Our commitments',
+      partnersTag: 'Our local partners',
+      commitments: [
+        { label: '01 · Our solutions', title: 'Solutions built for the Congolese market.', desc: 'Products, equipment and technology from Germany, from sourcing to logistics.' },
+        { label: '02 · German companies', title: 'Access to the Congolese market.', desc: 'New sales opportunities and lasting trade relationships.' },
+        { label: '03 · Customers in the Congo', title: 'Germany within your reach.', desc: 'A structured ordering process and local support until your products are handed over.' },
+        { label: '04 · Partnerships', title: "Let's build new opportunities together.", desc: 'A network of commercial, logistics, technical and financial partners for a sustainable, transparent model.' },
       ],
       active: 'Active',
       soon: 'Coming soon',
       partners: [
         { title: 'GLB Solar', desc: 'Energy solutions. Partner: GLB-Solar.' },
-        { title: 'Tires', desc: 'Opens as soon as a partner is confirmed.' },
-        { title: 'Agricultural machinery', desc: 'Opens as soon as a partner is confirmed.' },
+        { title: 'GLB Pneus', desc: 'Opens as soon as a partner is confirmed.' },
+        { title: 'GLB Agricoles', desc: 'Opens as soon as a partner is confirmed.' },
       ],
       partnerLine: 'Partner in the Congo: GLB-Solar',
     },
-    cta: {
-      btn3: 'Get in touch',
-    },
+    cta: { btn3: 'Get in touch' },
     footer: {
       tagline: 'Products from Germany for the Congo',
       contact: 'Contact',
       agb: 'Terms & delivery conditions',
       how: 'How GLB works',
       about: 'About GLB',
-      copyright: '2026 GermanLink Business GmbH i. G.',
+      copyright: '2026 GermanBusiness Link GmbH i. G.',
     },
   },
 };
+
+// ─── Farben ───────────────────────────────────────────────────────────────────
+const NAVY = '#0B1F3A';
+const YELLOW = '#F4B400';
+const LIGHT = '#F6F8FB';
+
+// Responsive Regeln: Desktop 4 Spalten, Handy 2 Spalten.
+const css = `
+.glb-root a, .glb-root button { font-family: inherit; }
+.glb-hrow { max-width: 1440px; margin: 0 auto; padding: 12px 4vw; display: flex; flex-wrap: wrap; align-items: center; gap: 12px 28px; }
+.glb-nav { flex: 1 1 520px; min-width: 0; display: flex; gap: 26px; overflow-x: auto; scrollbar-width: none; }
+.glb-nav::-webkit-scrollbar { display: none; }
+.glb-nav button { background: none; border: 0; border-bottom: 3px solid transparent; color: #fff; font-size: 15px; font-weight: 500; white-space: nowrap; padding: 10px 0; cursor: pointer; }
+.glb-nav button:hover { color: ${YELLOW}; }
+.glb-g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.glb-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.glb-hero-img { position: absolute; top: 0; right: 0; bottom: 0; width: 54%; height: 100%; object-fit: cover; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); background: #1A3358; }
+.glb-hero-stripe { position: absolute; top: 0; bottom: 0; right: 54%; width: 12px; margin-right: -7.5%; background: ${YELLOW}; transform: skewX(-22deg); }
+.glb-pc { display: flex; gap: 16px; text-align: left; background: #fff; border: 1px solid #E3E8F0; border-radius: 12px; padding: 16px; cursor: pointer; color: ${NAVY}; font: inherit; }
+.glb-pc:hover { border-color: ${YELLOW}; }
+.glb-pim { position: relative; flex: 0 0 36%; }
+.glb-cat { display: block; width: 100%; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: ${NAVY}; cursor: pointer; text-align: left; font: inherit; }
+.glb-cat:hover .glb-cl { color: #FFD257; }
+.glb-cb { display: flex; align-items: center; gap: 10px; padding: 14px 16px; color: #fff; }
+.glb-lang-menu { position: absolute; right: 0; top: 46px; z-index: 120; min-width: 160px; background: #fff; border-radius: 10px; box-shadow: 0 8px 24px rgba(0,0,0,0.25); padding: 6px; display: flex; flex-direction: column; }
+.glb-lang-menu button { text-align: left; padding: 10px 12px; border: 0; background: none; color: ${NAVY}; font-size: 15px; border-radius: 6px; cursor: pointer; }
+.glb-lang-menu button:hover { background: #F1F4F8; }
+@media (max-width: 760px) {
+  .glb-hrow { column-gap: 12px; padding: 10px 16px; }
+  .glb-logo { padding-right: 0 !important; border-right: 0 !important; }
+  .glb-logo-sub { display: none !important; }
+  .glb-lang { margin-left: auto; }
+  .glb-nav { flex-basis: 100%; order: 3; }
+  .glb-search { flex-basis: 100% !important; order: 4; }
+  .glb-g4, .glb-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .glb-hero-img { position: relative; width: 100%; height: auto; aspect-ratio: 16 / 9; clip-path: none; display: block; }
+  .glb-hero-stripe { display: none; }
+  .glb-hero-pad { padding: 24px 16px 28px !important; }
+  .glb-pc { flex-direction: column; gap: 10px; padding: 10px; }
+  .glb-pim { flex: none; width: 100%; }
+  .glb-price { font-size: 16px !important; }
+  .glb-cb { flex-wrap: wrap; padding: 10px; gap: 4px 8px; }
+  .glb-cn { font-size: 14px !important; flex: 1 1 calc(100% - 40px) !important; }
+  .glb-cl { font-size: 12px !important; }
+  .glb-tb { font-size: 14px !important; justify-content: flex-start !important; gap: 8px !important; }
+  .glb-h2 { font-size: 24px !important; }
+  .glb-eg { font-size: 17px !important; }
+  .glb-partner { padding: 1rem !important; }
+}
+`;
 
 export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNavigate }) => {
   const go = (view: string) => {
@@ -280,6 +360,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
 
   const [language, setLanguage] = useState<Language>('fr');
   const [showBrochure, setShowBrochure] = useState(false);
+  const [langOpen, setLangOpen] = useState(false);
+  const [query, setQuery] = useState('');
+  const langRef = useRef<HTMLDivElement>(null);
+  const [newProducts, setNewProducts] = useState<NewProduct[]>([]);
+  const [newLoading, setNewLoading] = useState(true);
   const BROCHURE_PAGE_COUNT = 10;
 
   useEffect(() => {
@@ -287,141 +372,255 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
     if (saved && ['de', 'fr', 'ln', 'en'].includes(saved)) setLanguage(saved);
   }, []);
 
+  // Neueste verfügbare Produkte laden (wie im Katalog: ohne „Occasion d'Europe")
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const { data, error } = await supabase
+          .from('products')
+          .select('id, name, name_de, name_fr, name_ln, sale_price, image_url')
+          .eq('stock_status', 'available')
+          .or('product_segment.is.null,product_segment.neq.occasion_europe')
+          .order('created_at', { ascending: false })
+          .limit(NEW_PRODUCTS_LIMIT);
+        if (error) throw error;
+        if (!cancelled) setNewProducts((data as NewProduct[]) || []);
+      } catch (error) {
+        console.error('Error fetching new products:', error);
+      } finally {
+        if (!cancelled) setNewLoading(false);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, []);
+
+  // Sprachmenü schließen, wenn außerhalb geklickt wird
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (langRef.current && !langRef.current.contains(e.target as Node)) setLangOpen(false);
+    };
+    document.addEventListener('mousedown', close);
+    return () => document.removeEventListener('mousedown', close);
+  }, []);
+
   const changeLanguage = (lang: Language) => {
     setLanguage(lang);
     localStorage.setItem('germanlink_language', lang);
+    setLangOpen(false);
+  };
+
+  const onSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    // Suchbegriff für die Produktseite merken; dort mit localStorage.getItem('glb_search') auslesen.
+    localStorage.setItem('glb_search', query.trim());
+    go('dashboard');
+  };
+
+  // Kategorie merken und Kategorieseite öffnen: dort wird sie direkt ausgewählt
+  const openCategory = (index: number) => {
+    setPendingCategory(CATEGORY_KEYS[index]);
+    go(VIEW_CATEGORIES);
+  };
+
+  // Produkt merken und Katalog öffnen: dort öffnet sich direkt die Produktdetailseite
+  const openProduct = (id: string) => {
+    setPendingProduct(id);
+    go(VIEW_CATEGORIES);
   };
 
   const t = translations[language];
+  const productName = (p: NewProduct): string =>
+    (language === 'de' ? p.name_de : language === 'fr' ? p.name_fr : language === 'ln' ? p.name_ln : null) || p.name;
+  const priceFmt = new Intl.NumberFormat(language === 'en' ? 'en-GB' : language === 'de' ? 'de-DE' : 'fr-FR', { maximumFractionDigits: 0 });
+
+  const yellowBtn: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', gap: 8, minHeight: 50, padding: '0 24px', background: YELLOW, color: NAVY, fontWeight: 700, fontSize: 16, border: 'none', borderRadius: 8, cursor: 'pointer' };
+  const sectionTitleBar = <div style={{ width: 84, height: 5, background: YELLOW, borderRadius: 3, margin: '10px 0 18px' }} />;
 
   return (
-    <div style={{ fontFamily: "'DM Sans', 'Segoe UI', sans-serif", background: '#0a1628', color: '#f5f2eb', overflowX: 'hidden' }}>
+    <div className="glb-root" style={{ fontFamily: "'DM Sans', 'Segoe UI', sans-serif", background: '#0a1628', color: '#f5f2eb', overflowX: 'clip' }}>
+      <style>{css}</style>
 
-      {/* ── NAV ──────────────────────────────────────────────────────────────── */}
-      <header style={{ position: 'fixed', top: 0, left: 0, right: 0, zIndex: 100, display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '1rem 4vw', background: 'rgba(7,16,32,0.92)', backdropFilter: 'blur(12px)', borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem' }}>
-          <img src="/glb-icon-white.png" alt="GLB" style={{ width: 36, height: 36, flexShrink: 0 }} />
-          <div>
-            <div style={{ fontSize: '1.15rem', fontWeight: 900, color: '#f5f2eb', lineHeight: 1, letterSpacing: '-0.01em' }}>GLB</div>
-            <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#F4B400', lineHeight: 1 }}>GermanLink Business</div>
-          </div>
-        </div>
+      {/* ── HEADER (bleibt beim Scrollen oben) ───────────────────────────────── */}
+      <header style={{ position: 'sticky', top: 0, zIndex: 100, background: NAVY, borderBottom: '1px solid rgba(255,255,255,0.08)', boxShadow: '0 2px 12px rgba(0,0,0,0.25)' }}>
+        <div className="glb-hrow">
+          <button
+            className="glb-logo"
+            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+            style={{ display: 'flex', alignItems: 'center', gap: 10, background: 'none', border: 0, borderRight: '1px solid rgba(255,255,255,0.15)', paddingRight: 24, cursor: 'pointer' }}
+          >
+            <img src="/glb-icon-white.png" alt="GLB" style={{ width: 40, height: 40, flexShrink: 0 }} />
+            <span style={{ display: 'flex', flexDirection: 'column', textAlign: 'left', lineHeight: 1.15 }}>
+              <span style={{ fontSize: 22, fontWeight: 900, color: '#fff' }}>GLB</span>
+              <span className="glb-logo-sub" style={{ fontSize: 13, fontWeight: 700, color: YELLOW }}>GermanLink Business</span>
+            </span>
+          </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <div style={{ display: 'flex', gap: 4, background: 'rgba(255,255,255,0.07)', borderRadius: 8, padding: 4 }}>
-            {(['de','fr','ln','en'] as Language[]).map(lang => (
-              <button key={lang} onClick={() => changeLanguage(lang)} style={{
-                padding: '6px 12px', borderRadius: 6, fontSize: '0.8rem', fontWeight: 600, border: 'none', cursor: 'pointer', transition: 'all 0.2s',
-                background: language === lang ? '#DD0000' : 'transparent',
-                color: language === lang ? '#fff' : '#8fa3b8',
-              }}>
-                {lang === 'de' ? 'DE' : lang === 'fr' ? 'FR' : lang === 'ln' ? 'LN' : 'EN'}
-              </button>
-            ))}
+          <nav className="glb-nav" aria-label="Menu">
+            <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} style={{ color: YELLOW, borderBottomColor: YELLOW }}>{t.nav.home}</button>
+            <button onClick={() => go(VIEW_CATEGORIES)}>{t.nav.products}</button>
+            <button onClick={() => go(VIEW_OCCASION)}>{t.nav.occasion}</button>
+            <button onClick={() => go('system')}>{t.nav.solar}</button>
+            <button onClick={() => go('seller')}>{t.nav.partner}</button>
+          </nav>
+
+          {/* Sprache: nur die gewählte anzeigen */}
+          <div ref={langRef} className="glb-lang" style={{ position: 'relative' }}>
+            <button
+              onClick={() => setLangOpen(o => !o)}
+              aria-label={`${t.nav.language} : ${LANG_LABELS[language]}`}
+              aria-expanded={langOpen}
+              style={{ display: 'flex', alignItems: 'center', gap: 6, minHeight: 40, padding: '0 14px', background: '#16213A', border: '1px solid #2A3A58', borderRadius: 999, color: '#fff', fontWeight: 700, fontSize: 14, cursor: 'pointer' }}
+            >
+              <Globe size={16} color={YELLOW} />
+              {language.toUpperCase()}
+              <ChevronDown size={14} />
+            </button>
+            {langOpen && (
+              <div className="glb-lang-menu" role="menu">
+                {(['fr', 'de', 'ln', 'en'] as Language[]).filter(l => l !== language).map(l => (
+                  <button key={l} role="menuitem" onClick={() => changeLanguage(l)}>
+                    {l.toUpperCase()} · {LANG_LABELS[l]}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
+
+          <form className="glb-search" role="search" onSubmit={onSearch} style={{ flex: '0 1 260px', minWidth: 200, display: 'flex', alignItems: 'center', gap: 8, background: '#fff', borderRadius: 999, padding: '0 16px', height: 42 }}>
+            <Search size={18} color="#5B6B82" />
+            <input
+              value={query}
+              onChange={e => setQuery(e.target.value)}
+              placeholder={t.nav.search}
+              aria-label={t.nav.search}
+              style={{ flex: 1, minWidth: 0, border: 0, outline: 'none', fontSize: 15, color: NAVY, background: 'transparent', fontFamily: 'inherit' }}
+            />
+          </form>
+
+          <button
+            onClick={() => go('how-it-works')}
+            aria-label={t.nav.help}
+            title={t.nav.help}
+            style={{ width: 40, height: 40, borderRadius: '50%', border: '2px solid #fff', background: 'none', color: '#fff', fontWeight: 700, fontSize: 20, lineHeight: 1, cursor: 'pointer', flexShrink: 0 }}
+          >
+            ?
+          </button>
+
+          <button onClick={() => go('dashboard')} aria-label={t.nav.cart} style={{ position: 'relative', display: 'flex', background: 'none', border: 0, padding: 6, cursor: 'pointer' }}>
+            <ShoppingCart size={28} color="#fff" />
+          </button>
         </div>
       </header>
 
       {/* ── HERO ─────────────────────────────────────────────────────────────── */}
-      <section style={{ minHeight: 'clamp(420px,68vh,68vh)', display: 'flex', flexDirection: 'column', justifyContent: 'flex-end', padding: '0 4vw clamp(2rem,5vh,5vh)', position: 'relative', overflow: 'hidden', paddingTop: 80 }}>
-        <div style={{ position: 'absolute', inset: 0, zIndex: 0, background: 'linear-gradient(to top, rgba(7,16,32,0.98) 0%, rgba(7,16,32,0.65) 45%, rgba(7,16,32,0.25) 100%), url("https://images.unsplash.com/photo-1553413077-190dd305871c?w=1600&q=80") center/cover no-repeat' }} />
-        <div style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 5, zIndex: 2, display: 'flex' }}>
-          {['#000000','#DD0000','#FFCE00','#009A00','#FBDE2A','#007FFF'].map((c,i) => <div key={i} style={{ flex: 1, background: c }} />)}
-        </div>
-
-        <div style={{ position: 'relative', zIndex: 2, maxWidth: 900 }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: '#00e676', marginBottom: '1.8rem', padding: '0.35rem 0.85rem', border: '1px solid rgba(0,230,118,0.5)', borderRadius: 2, background: 'rgba(0,230,118,0.08)' }}>
-            <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#00e676', display: 'inline-block', boxShadow: '0 0 6px #00e676' }} />
-            {t.hero.tag}
+      <section style={{ position: 'relative', background: NAVY, overflow: 'hidden' }}>
+        <img className="glb-hero-img" src={SOLAR_PILOT_PHOTO} alt={t.hero.photoAlt} />
+        <div className="glb-hero-stripe" aria-hidden="true" />
+        <div className="glb-hero-pad" style={{ position: 'relative', maxWidth: 1440, margin: '0 auto', padding: '48px 4vw 52px' }}>
+          <div style={{ maxWidth: 620, display: 'flex', flexDirection: 'column', gap: 18 }}>
+            <h1 style={{ margin: 0, fontWeight: 900, fontSize: 'clamp(30px, 4.4vw, 56px)', lineHeight: 1.06, letterSpacing: '-0.01em', color: '#fff' }}>
+              {t.hero.title} <span style={{ color: YELLOW }}>{t.hero.titleAccent}</span>
+            </h1>
+            <p style={{ margin: 0, fontSize: 20, fontWeight: 600, lineHeight: 1.4, color: '#fff' }}>{t.hero.subtitle}</p>
+            <p style={{ margin: 0, fontSize: 17, lineHeight: 1.55, color: '#C9D2E0', maxWidth: '34em' }}>{t.hero.text}</p>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 14, paddingTop: 6 }}>
+              <button onClick={() => go(VIEW_CATEGORIES)} style={yellowBtn}>
+                {t.hero.btnProducts} <ArrowRight size={18} />
+              </button>
+              <button onClick={() => go('system')} style={{ ...yellowBtn, background: 'rgba(11,31,58,0.6)', color: YELLOW, border: `2px solid ${YELLOW}` }}>
+                {t.hero.btnSolar} <ArrowRight size={18} />
+              </button>
+            </div>
           </div>
-
-          <h1 style={{ fontFamily: 'Georgia, serif', fontSize: 'clamp(2.4rem,5.5vw,4.8rem)', fontWeight: 900, lineHeight: 1.08, letterSpacing: '-0.02em', marginBottom: '1.2rem' }}>
-            <span style={{
-              display: 'block',
-              fontFamily: "'DM Sans', 'Segoe UI', sans-serif",
-              fontSize: 'clamp(1rem,1.6vw,1.3rem)',
-              fontWeight: 700,
-              letterSpacing: '0.01em',
-              color: '#F4B400',
-              marginBottom: '0.5rem',
-            }}>
-              GLB – GermanLink Business
-            </span>
-            {t.hero.title}<br />
-            <span style={{ color: '#F4B400', fontStyle: 'italic' }}>{t.hero.titleAccent}</span>
-          </h1>
-
-          <p style={{ fontSize: 'clamp(1rem,1.4vw,1.2rem)', color: '#e8edf2', fontWeight: 400, lineHeight: 1.7, maxWidth: 560, marginBottom: 'clamp(1.5rem,3vw,2.5rem)', textShadow: '0 1px 3px rgba(0,0,0,0.8)' }}>
-            {t.hero.subtitle}
-          </p>
-
         </div>
       </section>
 
-      {/* ── GLB SOLAR · erster Partner ───────────────────────────────────────── */}
-      <section id="glb-solar" style={{ padding: 'clamp(1.5rem,4vw,3rem) 4vw', background: '#0a1628' }}>
-        <div style={{ border: '1.5px solid rgba(244,180,0,0.55)', borderRadius: 10, background: 'rgba(255,255,255,0.03)', padding: 'clamp(1.2rem,3vw,2.2rem)', display: 'flex', flexWrap: 'wrap', gap: 'clamp(1.2rem,3vw,2.2rem)', alignItems: 'stretch' }}>
-          <div style={{ flex: '1.3 1 340px', minWidth: 0 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: '0.5rem', fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: '#5dcaa5', marginBottom: '1.2rem', padding: '0.35rem 0.85rem', border: '1px solid rgba(93,202,165,0.5)', borderRadius: 999 }}>
-              <span style={{ width: 6, height: 6, borderRadius: '50%', background: '#5dcaa5', display: 'inline-block', flexShrink: 0 }} />
-              {t.solar.badge}
-            </div>
-
-            <h2 style={{ fontFamily: 'Georgia, serif', fontSize: 'clamp(1.6rem,3vw,2.6rem)', fontWeight: 900, lineHeight: 1.15, letterSpacing: '-0.01em', marginBottom: '1rem' }}>
-              {t.solar.title}{' '}
-              <span style={{ color: '#F4B400', fontStyle: 'italic' }}>{t.solar.titleAccent}</span>
-            </h2>
-
-            <p style={{ fontSize: 'clamp(1rem,1.3vw,1.15rem)', color: '#e8edf2', lineHeight: 1.7, maxWidth: 560, margin: '0 0 0.6rem' }}>
-              {t.solar.text}
-            </p>
-            <p style={{ fontSize: 'clamp(1rem,1.3vw,1.15rem)', color: '#F4B400', fontWeight: 700, lineHeight: 1.6, maxWidth: 560, marginBottom: '1.5rem' }}>
-              {t.solar.text2}
-            </p>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem', marginBottom: '1.5rem' }}>
-              <button
-                onClick={() => go('system')}
-                style={{ minHeight: 48, background: '#F4B400', color: '#0a1628', fontWeight: 700, fontSize: '0.88rem', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '0.9rem 1.6rem', border: 'none', borderRadius: 2, cursor: 'pointer' }}
-              >
-                {t.solar.btnKit}
-              </button>
-              <button
-                onClick={() => go('dashboard')}
-                style={{ minHeight: 48, background: 'transparent', color: '#f5f2eb', fontWeight: 600, fontSize: '0.88rem', letterSpacing: '0.05em', textTransform: 'uppercase', padding: '0.9rem 1.6rem', border: '1px solid rgba(255,255,255,0.3)', borderRadius: 2, cursor: 'pointer' }}
-              >
-                {t.hero.btn1}
-              </button>
-            </div>
-
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.2rem', paddingTop: '1.2rem', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
-              <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.3rem' }}>{t.solar.point1Title}</div>
-                <div style={{ fontSize: '0.88rem', color: '#b6c4d4', lineHeight: 1.6 }}>{t.solar.point1Text}</div>
-              </div>
-              <div style={{ flex: '1 1 220px', minWidth: 0 }}>
-                <div style={{ fontWeight: 700, fontSize: '0.95rem', marginBottom: '0.3rem' }}>{t.solar.point2Title}</div>
-                <div style={{ fontSize: '0.88rem', color: '#b6c4d4', lineHeight: 1.6 }}>{t.solar.point2Text}</div>
-              </div>
-            </div>
+      <div style={{ background: LIGHT, color: NAVY }}>
+        {/* ── KATEGORIEN ─────────────────────────────────────────────────────── */}
+        <section style={{ maxWidth: 1440, margin: '0 auto', padding: '40px 4vw 12px' }}>
+          <h2 className="glb-h2" style={{ margin: 0, fontWeight: 900, fontSize: 32, lineHeight: 1.2 }}>{t.categories.title}</h2>
+          {sectionTitleBar}
+          <div className="glb-g4">
+            {t.categories.items.map((name, i) => {
+              const Icon = CATEGORY_ICONS[i];
+              return (
+                <button key={i} className="glb-cat" onClick={() => openCategory(i)}>
+                  <div style={{ width: '100%', aspectRatio: '16 / 7.5', background: CATEGORY_TINTS[i] }}>
+                    <img
+                      src={CATEGORY_IMAGES[i]}
+                      alt=""
+                      loading="lazy"
+                      onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
+                      style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+                    />
+                  </div>
+                  <div className="glb-cb">
+                    <Icon size={24} color={YELLOW} />
+                    <span className="glb-cn" style={{ flex: 1, fontWeight: 700, fontSize: 16, lineHeight: 1.25 }}>{name}</span>
+                    <span className="glb-cl" style={{ fontSize: 13, fontWeight: 700, color: YELLOW, whiteSpace: 'nowrap' }}>{t.categories.see} →</span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
+        </section>
 
-          {/* Bildfläche: SOLAR_PILOT_PHOTO oben in der Datei setzen, sobald das echte Foto vorliegt */}
-          <div style={{ flex: '1 1 340px', minWidth: 0, display: 'flex', alignSelf: 'center' }}>
-            {SOLAR_PILOT_PHOTO ? (
-              <img
-                src={SOLAR_PILOT_PHOTO}
-                alt={t.solar.photoAlt}
-                style={{ width: '100%', height: 'auto', objectFit: 'contain', borderRadius: 8, display: 'block', border: '1px solid rgba(255,255,255,0.08)' }}
-                loading="lazy"
-              />
-            ) : (
-              <div style={{ flex: 1, minHeight: 260, borderRadius: 8, border: '1px dashed rgba(255,255,255,0.25)', background: 'linear-gradient(160deg, rgba(244,180,0,0.14) 0%, rgba(7,16,32,0.6) 70%)', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: '0.75rem', padding: '1.5rem', textAlign: 'center' }}>
-                <span aria-hidden="true" style={{ width: 54, height: 54, borderRadius: '50%', background: '#F4B400', color: '#0a1628', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Georgia, serif', fontWeight: 900, fontSize: '1.5rem' }}>☀</span>
-                <span style={{ fontSize: '0.85rem', color: '#b6c4d4', lineHeight: 1.5 }}>{t.solar.photoSoon}</span>
-              </div>
-            )}
-          </div>
+        {/* ── NOUVEAUTÉS (automatisch aus der Datenbank) ───────────────────── */}
+        {(newLoading || newProducts.length > 0) && (
+          <section style={{ maxWidth: 1440, margin: '0 auto', padding: '32px 4vw 40px' }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 8 }}>
+              <h2 className="glb-h2" style={{ margin: 0, fontWeight: 900, fontSize: 32, lineHeight: 1.2 }}>{t.news.title}</h2>
+              <button onClick={() => go(VIEW_CATEGORIES)} style={{ background: 'none', border: 0, padding: 0, color: '#0A5EB0', fontWeight: 700, fontSize: 15, cursor: 'pointer' }}>
+                {t.news.seeAll} →
+              </button>
+            </div>
+            {sectionTitleBar}
+            <div className="glb-g4">
+              {newLoading
+                ? Array.from({ length: 4 }, (_, i) => (
+                    <div key={i} className="glb-pc" aria-hidden="true" style={{ cursor: 'default' }}>
+                      <div className="glb-pim"><div style={{ width: '100%', aspectRatio: '1 / 1', background: '#EEF1F5', borderRadius: 8 }} /></div>
+                      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 10, paddingTop: 4 }}>
+                        <div style={{ height: 16, width: '85%', background: '#EEF1F5', borderRadius: 4 }} />
+                        <div style={{ height: 16, width: '60%', background: '#EEF1F5', borderRadius: 4 }} />
+                        <div style={{ marginTop: 'auto', height: 44, background: '#EEF1F5', borderRadius: 8 }} />
+                      </div>
+                    </div>
+                  ))
+                : newProducts.map(p => (
+                    <button key={p.id} className="glb-pc" onClick={() => openProduct(p.id)}>
+                      <div className="glb-pim">
+                        <div style={{ width: '100%', aspectRatio: '1 / 1', background: '#F1F4F8', borderRadius: 8, overflow: 'hidden' }}>
+                          {p.image_url && <img src={p.image_url} alt={productName(p)} loading="lazy" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />}
+                        </div>
+                        <span style={{ position: 'absolute', top: 6, left: 6, background: YELLOW, color: NAVY, fontSize: 12, fontWeight: 700, padding: '2px 10px', borderRadius: 999 }}>{t.news.badge}</span>
+                      </div>
+                      <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
+                        <span style={{ fontWeight: 700, fontSize: 17, lineHeight: 1.3, display: '-webkit-box', WebkitLineClamp: 3, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{productName(p)}</span>
+                        <span className="glb-price" style={{ marginTop: 'auto', fontWeight: 800, fontSize: 18, lineHeight: 1.25 }}>
+                          {p.sale_price != null ? `${priceFmt.format(p.sale_price)} €` : t.news.onRequest}
+                        </span>
+                        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 44, background: YELLOW, color: NAVY, fontWeight: 700, fontSize: 15, borderRadius: 8, padding: '0 10px' }}>
+                          {t.news.view} <ArrowRight size={16} />
+                        </span>
+                      </div>
+                    </button>
+                  ))}
+            </div>
+          </section>
+        )}
+      </div>
+
+      {/* ── VERTRAUENSLEISTE ─────────────────────────────────────────────────── */}
+      <section style={{ background: NAVY, borderBottom: '1px solid rgba(255,255,255,0.08)' }}>
+        <div className="glb-g4" style={{ maxWidth: 1440, margin: '0 auto', padding: '22px 4vw', color: '#fff', fontWeight: 700, fontSize: 17 }}>
+          {[ShieldCheck, Handshake, Truck, Headphones].map((Icon, i) => (
+            <div key={i} className="glb-tb" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12 }}>
+              <Icon size={32} color={YELLOW} style={{ flexShrink: 0 }} />
+              {t.trust[i]}
+            </div>
+          ))}
         </div>
       </section>
 
@@ -482,25 +681,28 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
         </div>
       )}
 
-      {/* ── GLB PLATTFORM · Mission, Bestellweg, Partner ─────────────────────── */}
+      {/* ── GLB PLATTFORM · Mission, Engagements, Partner ────────────────────── */}
       <section id="how" style={{ padding: 'clamp(2.5rem,6vw,6rem) 4vw', background: '#071020' }}>
         <div style={{ fontSize: '0.72rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#F4B400', fontWeight: 600, marginBottom: '0.75rem' }}>{t.platform.tag}</div>
         <h2 style={{ fontFamily: 'Georgia, serif', fontSize: 'clamp(1.8rem,3vw,2.8rem)', fontWeight: 900, marginBottom: '0.75rem' }}>{t.platform.title}</h2>
-        <p style={{ color: '#b6c4d4', maxWidth: 680, lineHeight: 1.7, marginBottom: 'clamp(1.5rem,4vw,3rem)' }}>{t.platform.text}</p>
+        <p style={{ color: '#b6c4d4', maxWidth: 680, lineHeight: 1.7, margin: '0 0 0.75rem' }}>{t.platform.text}</p>
+        <p style={{ color: '#f5f2eb', fontWeight: 600, maxWidth: 680, lineHeight: 1.6, marginBottom: 'clamp(1.5rem,4vw,3rem)' }}>{t.platform.text2}</p>
 
-        {/* Bestellweg in drei Schritten */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1.2rem', marginBottom: 'clamp(1.5rem,4vw,3rem)' }}>
-          {t.platform.steps.map((step, i) => (
+        {/* Nos engagements: 4 Punkte */}
+        <div style={{ fontSize: '0.72rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#F4B400', fontWeight: 600, marginBottom: '0.9rem' }}>{t.platform.commitmentsTag}</div>
+        <div className="glb-g4" style={{ gap: '1.2rem', marginBottom: 'clamp(1.5rem,4vw,3rem)' }}>
+          {t.platform.commitments.map((c, i) => (
             <div key={i} style={{ borderTop: '3px solid #F4B400', paddingTop: '0.9rem' }}>
-              <div style={{ fontFamily: 'Georgia, serif', fontSize: '1.2rem', fontWeight: 900, color: '#F4B400', marginBottom: '0.35rem' }}>{step.num}</div>
-              <h3 style={{ fontSize: '1rem', fontWeight: 700, marginBottom: '0.4rem' }}>{step.title}</h3>
-              <p style={{ fontSize: '0.88rem', color: '#b6c4d4', lineHeight: 1.6 }}>{step.desc}</p>
+              <div className="glb-eg" style={{ fontFamily: 'Georgia, serif', fontSize: '1.2rem', fontWeight: 900, color: '#F4B400', marginBottom: '0.35rem' }}>{c.label}</div>
+              <h3 style={{ fontSize: '1rem', fontWeight: 700, margin: '0 0 0.4rem' }}>{c.title}</h3>
+              <p style={{ fontSize: '0.88rem', color: '#b6c4d4', lineHeight: 1.6, margin: 0 }}>{c.desc}</p>
             </div>
           ))}
         </div>
 
-        {/* Partnerbereiche: nur der erste ist aktiv. Weitere Partner hier nach demselben Muster ergänzen. */}
-        <div id="categories" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(230px, 1fr))', gap: '1rem', marginBottom: 'clamp(1.5rem,4vw,2.5rem)' }}>
+        {/* Nos partenaires locaux: nur der erste ist aktiv. Weitere Partner hier nach demselben Muster ergänzen. */}
+        <div style={{ fontSize: '0.72rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#F4B400', fontWeight: 600, marginBottom: '0.9rem' }}>{t.platform.partnersTag}</div>
+        <div id="categories" className="glb-g3" style={{ marginBottom: 'clamp(1.5rem,4vw,2.5rem)' }}>
           {t.platform.partners.map((partner, i) => {
             const isActive = i === 0;
             const content = (
@@ -514,11 +716,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
             );
             const cardStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '0.5rem', textAlign: 'left', borderRadius: 8, padding: '1.5rem', font: 'inherit', color: 'inherit' };
             return isActive ? (
-              <button key={i} onClick={() => go('system')} style={{ ...cardStyle, background: 'rgba(244,180,0,0.06)', border: '1.5px solid rgba(244,180,0,0.55)', cursor: 'pointer' }}>
+              <button key={i} className="glb-partner" onClick={() => go('system')} style={{ ...cardStyle, background: 'rgba(244,180,0,0.06)', border: '1.5px solid rgba(244,180,0,0.55)', cursor: 'pointer' }}>
                 {content}
               </button>
             ) : (
-              <div key={i} style={{ ...cardStyle, background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.2)' }}>
+              <div key={i} className="glb-partner" style={{ ...cardStyle, background: 'rgba(255,255,255,0.02)', border: '1px dashed rgba(255,255,255,0.2)' }}>
                 {content}
               </div>
             );
@@ -580,6 +782,4 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
     </div>
   );
 };
-
-
 

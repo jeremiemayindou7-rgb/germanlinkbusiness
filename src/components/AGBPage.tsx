@@ -48,23 +48,23 @@ export default function AGBPage() {
   const headerContent = {
     de: {
       title: 'ALLGEMEINE GESCHÄFTSBEDINGUNGEN',
-      company: 'GermanLink Business GmbH i. G. – GermanLink Business (GLB), Markt Deutschland',
-      subtitle: 'Zahlungs- und Lieferbedingungen für Kunden mit Wohnsitz in Deutschland · Stand: Oktober 2026',
+      company: 'GermanBusiness Link GmbH i. G. – GermanLink Business (GLB), Markt Deutschland',
+      subtitle: 'Zahlungs- und Lieferbedingungen für Kunden mit Wohnsitz in Deutschland · Stand: Dezember 2026',
       infoBox: {
         title: 'Wichtige Informationen',
         scope: 'Kunden mit Wohnsitz in Deutschland',
-        payment: 'Banküberweisung auf das Geschäftskonto der GermanLink Business GmbH (Commerzbank)',
+        payment: 'Banküberweisung auf das Geschäftskonto der GermanBusiness Link GmbH (Commerzbank)',
         delivery: '4–8 Wochen (Inland/EU-Versand)',
-        parties: 'GermanLink Business GmbH i. G. (Anbieter) und Käufer (Kunde)',
+        parties: 'GermanBusiness Link GmbH i. G. (Anbieter) und Käufer (Kunde)',
       },
-      notice: 'Die GermanLink Business GmbH befindet sich in Gründung: Der Gesellschaftsvertrag ist notariell beurkundet, die Eintragung ins Handelsregister folgt. Bis dahin handelt die Gesellschaft als GmbH in Gründung (GmbH i. G.).',
-      footer: 'Stand: Oktober 2026',
+      notice: 'Die GermanBusiness Link GmbH befindet sich in Gründung: Der Gesellschaftsvertrag ist notariell beurkundet, die Eintragung ins Handelsregister folgt. Bis dahin handelt die Gesellschaft als GmbH in Gründung (GmbH i. G.).',
+      footer: 'Stand: Dezember 2026',
     },
     afrika: {
       de: {
         title: 'ALLGEMEINE GESCHÄFTSBEDINGUNGEN',
         company: 'GERMANLINK BUSINESS SARLU (GLB-Solar) – GermanLink Business (GLB), Markt Republik Kongo',
-        subtitle: 'Gültig für Kunden in der Republik Kongo · Stand: Oktober 2026',
+        subtitle: 'Gültig für Kunden in der Republik Kongo · Stand: Dezember 2026',
         infoBox: {
           title: 'Wichtige Informationen',
           scope: 'Republik Kongo (Congo-Brazzaville)',
@@ -72,13 +72,13 @@ export default function AGBPage() {
           delivery: '8–14 Wochen bei Neubestellung aus Deutschland; deutlich kürzer, wenn die Ware im Kongo vorrätig ist',
           parties: 'GERMANLINK BUSINESS SARLU (GLB-Solar) (Anbieter) und Käufer (Kunde)',
         },
-        notice: 'Ihr Vertragspartner ist GERMANLINK BUSINESS SARLU (GLB-Solar), Brazzaville. Die GermanLink Business GmbH i. G. (Deutschland) betreibt die Plattform und liefert die Ware an GLB-Solar; sie ist nicht Vertragspartner des Käufers.',
-        footer: 'Stand: Oktober 2026',
+        notice: 'Ihr Vertragspartner ist GERMANLINK BUSINESS SARLU (GLB-Solar), Brazzaville. Die GermanBusiness Link GmbH i. G. (Deutschland) betreibt die Plattform germanlinkbusiness.de; sie ist nicht Vertragspartner des Käufers.',
+        footer: 'Stand: Dezember 2026',
       },
       fr: {
         title: 'CONDITIONS GÉNÉRALES DE VENTE (CGV)',
         company: 'GERMANLINK BUSINESS SARLU (GLB-Solar) – GermanLink Business (GLB), Marché République du Congo',
-        subtitle: 'Applicable aux clients en République du Congo · Version : Octobre 2026',
+        subtitle: 'Applicable aux clients en République du Congo · Version : Décembre 2026',
         infoBox: {
           title: 'Informations importantes',
           scope: 'République du Congo (Congo-Brazzaville)',
@@ -86,22 +86,22 @@ export default function AGBPage() {
           delivery: "8 à 14 semaines pour une nouvelle commande depuis l'Allemagne ; nettement plus court si la marchandise est disponible au Congo",
           parties: "GERMANLINK BUSINESS SARLU (GLB-Solar) (Prestataire) et l'Acheteur (Client)",
         },
-        notice: "Votre partenaire contractuel est GERMANLINK BUSINESS SARLU (GLB-Solar), Brazzaville. GermanLink Business GmbH i. G. (Allemagne) exploite la plateforme et livre la marchandise à GLB-Solar ; elle n'est pas partie au contrat avec l'Acheteur.",
-        footer: 'Version : Octobre 2026',
+        notice: "Votre partenaire contractuel est GERMANLINK BUSINESS SARLU (GLB-Solar), Brazzaville. GermanBusiness Link GmbH i. G. (Allemagne) exploite la plateforme germanlinkbusiness.de ; elle n'est pas partie au contrat avec l'Acheteur.",
+        footer: 'Version : Décembre 2026',
       },
       ln: {
         title: 'MIBEKO YA BOZWI MPE KOTINDELA',
         company: 'GERMANLINK BUSINESS SARLU (GLB-Solar) – GermanLink Business (GLB), Marché ya République du Congo',
-        subtitle: 'Esalemaka mpo na ba clients ya République du Congo · Tango: Octobre 2026',
+        subtitle: 'Esalemaka mpo na ba clients ya République du Congo · Tango: Décembre 2026',
         infoBox: {
           title: 'Informations ya ntina',
           scope: 'République du Congo (Congo-Brazzaville)',
           payment: 'Kobiya na compte ya société ya GLB-Solar (UBA Congo)',
-          delivery: 'Mpoka 8 tii 14 soki commande ya sika ewuti na Allemagne ; ekoki kozala mokuse soki biloko ezali déjà na Congo',
+          delivery: 'Ba semaines 8 tii 14 soki commande ya sika ewuti na Allemagne ; ekoki kozala mokuse soki biloko ezali déjà na Congo',
           parties: 'GERMANLINK BUSINESS SARLU (GLB-Solar) (Mosalisi) mpe Mobii (Client)',
         },
-        notice: 'Partenaire na yo ya kontara ezali GERMANLINK BUSINESS SARLU (GLB-Solar), Brazzaville. GermanLink Business GmbH i. G. (Allemagne) etambwisaka plateforme mpe epesaka biloko na GLB-Solar; ezali te partie ya kontara na Mobii.',
-        footer: 'Tango: Octobre 2026',
+        notice: 'Partenaire na yo ya kontara ezali GERMANLINK BUSINESS SARLU (GLB-Solar), Brazzaville. GermanBusiness Link GmbH i. G. (Allemagne) etambwisaka plateforme germanlinkbusiness.de; ezali te partie ya kontara na Mobii.',
+        footer: 'Tango: Décembre 2026',
       },
     },
   };
@@ -212,7 +212,7 @@ export default function AGBPage() {
 }
 
 /* ============================================================
-   MARKT: DEUTSCHLAND (nur Deutsch — GermanLink Business GmbH i. G.)
+   MARKT: DEUTSCHLAND (nur Deutsch — GermanBusiness Link GmbH i. G.)
    ============================================================ */
 function GermanyContent() {
   return (
@@ -221,9 +221,9 @@ function GermanyContent() {
         <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">§ 1 Geltungsbereich und Vertragspartner</h2>
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Diese Allgemeinen Geschäftsbedingungen (nachfolgend "AGB") gelten für alle Verträge, die über die digitale Plattform von GermanLink Business (GLB) zwischen dem Anbieter und Kunden mit Wohnsitz in Deutschland (nachfolgend "Käufer") abgeschlossen werden.</p>
-          <p><strong>(2)</strong> Der Anbieter ist: GermanLink Business GmbH i. G. (in Gründung), Burgwedeler Str. 156D, 30916 Isernhagen, Deutschland, vertreten durch den Geschäftsführer Jérémie Mayindou. Die Gesellschaft ist verantwortlich für die Beschaffung von Solar- und Energieprodukten in Deutschland (u. a. bei ADEMAX Deutschland GmbH &amp; Co. KG) sowie für die Zahlungs- und Vertragsabwicklung gegenüber Kunden mit Wohnsitz in Deutschland, unter der Marke "GermanLink Business (GLB)".</p>
+          <p><strong>(2)</strong> Der Anbieter ist: GermanBusiness Link GmbH i. G. (in Gründung), Burgwedeler Str. 156D, 30916 Isernhagen, Deutschland, vertreten durch den Geschäftsführer Jérémie Mayindou. Die Gesellschaft betreibt die Plattform germanlinkbusiness.de und verkauft unter der Marke "GermanLink Business (GLB)" die dort angebotenen Produkte an Kunden mit Wohnsitz in Deutschland.</p>
           <p><strong>(3)</strong> Der Gesellschaftsvertrag ist notariell beurkundet; die Eintragung ins Handelsregister folgt. Bis zur Eintragung handelt die Gesellschaft als GmbH in Gründung (GmbH i. G.).</p>
-          <p><strong>(4)</strong> Für die Belieferung von Kunden in der Republik Kongo gelten die gesonderten "AGB Republik Kongo" der GERMANLINK BUSINESS SARLU (GLB-Solar), Brazzaville, als dortiger Vertriebs- und Vertragspartnerin.</p>
+          <p><strong>(4)</strong> Für die Belieferung von Kunden in der Republik Kongo gelten die gesonderten "AGB Republik Kongo" der GERMANLINK BUSINESS SARLU (GLB-Solar), Brazzaville, als dortiger Vertriebs- und Vertragspartnerin. Die GermanBusiness Link GmbH i. G. (Deutschland) und die GERMANLINK BUSINESS SARLU (Republik Kongo) sind rechtlich selbständige Gesellschaften.</p>
           <p><strong>(5)</strong> Die AGB gelten in der zum Zeitpunkt der Bestellung gültigen Fassung. Entgegenstehende oder abweichende Bedingungen des Käufers werden nicht anerkannt, es sei denn, der Anbieter stimmt ihrer Geltung ausdrücklich schriftlich zu.</p>
           <p><strong>(6)</strong> Verbraucher im Sinne dieser AGB ist jede natürliche Person, die ein Rechtsgeschäft zu Zwecken abschließt, die überwiegend weder ihrer gewerblichen noch ihrer selbständigen beruflichen Tätigkeit zugerechnet werden können (§ 13 BGB).</p>
         </div>
@@ -247,7 +247,7 @@ function GermanyContent() {
             <li><strong>Vollzahlung:</strong> 100 % des Gesamtbetrags werden vor Versand entrichtet.</li>
             <li><strong>Anzahlung (Teilzahlung):</strong> 50 % vor Versand; 50 % bei Lieferung.</li>
           </ul>
-          <p><strong>(2)</strong> Zahlungsweg: Banküberweisung auf das Geschäftskonto der GermanLink Business GmbH bei der Commerzbank. Die vollständigen Kontodaten (IBAN/BIC) werden dem Käufer nach Bestellabschluss per E-Mail in der Auftragsbestätigung mitgeteilt. Verwendungszweck (OBLIGATORISCH): Ihre Bestellnummer.</p>
+          <p><strong>(2)</strong> Zahlungsweg: Banküberweisung auf das Geschäftskonto der GermanBusiness Link GmbH bei der Commerzbank. Die vollständigen Kontodaten (IBAN/BIC) werden dem Käufer nach Bestellabschluss per E-Mail in der Auftragsbestätigung mitgeteilt. Verwendungszweck (OBLIGATORISCH): Ihre Bestellnummer.</p>
           <p><strong>(3)</strong> Der korrekte Verwendungszweck (Bestellnummer) ist zwingend erforderlich. Fehlt er, kann die Zahlung nicht zugeordnet werden.</p>
           <p><strong>(4)</strong> Die Zahlung gilt als eingegangen, sobald der Betrag vollständig auf dem Geschäftskonto des Anbieters gutgeschrieben wurde.</p>
           <p><strong>(5)</strong> Der Käufer hat keinen Anspruch auf Verzinsung geleisteter Zahlungen.</p>
@@ -260,7 +260,7 @@ function GermanyContent() {
           <p><strong>(1)</strong> Lieferung ausschließlich an die vom Käufer angegebene Adresse in Deutschland oder einem anderen EU-Mitgliedstaat.</p>
           <p><strong>(2)</strong> Lieferzeit: 4 bis 8 Wochen nach Zahlungsbestätigung. Diese Frist ist eine Schätzung; kein verbindlicher Liefertermin.</p>
           <p><strong>(3)</strong> Die Lieferfrist beginnt mit dem Tag der Zahlungsbestätigung.</p>
-          <p><strong>(4)</strong> Übergabe an den Transportdienstleister = Lieferpflicht erfüllt; das Risiko geht auf den Käufer über.</p>
+          <p><strong>(4)</strong> Ist der Käufer Verbraucher, geht die Gefahr des zufälligen Untergangs und der Verschlechterung der Ware erst mit der Übergabe an ihn über. Ist der Käufer Unternehmer, geht die Gefahr mit der Übergabe an das Transportunternehmen über.</p>
           <p><strong>(5)</strong> Nach Versand erhält der Käufer eine Versandbestätigungs-E-Mail mit Tracking-Informationen.</p>
           <p><strong>(6)</strong> Teillieferungen sind zulässig, sofern zumutbar.</p>
         </div>
@@ -295,9 +295,10 @@ function GermanyContent() {
             <li>Verzögerung liegt innerhalb der 8-Wochen-Frist.</li>
             <li>Verzögerung durch höhere Gewalt, Zoll, Streik.</li>
             <li>Fehlerhafte Lieferadresse durch den Käufer.</li>
-            <li>Fehlende Referenznummer bei der Überweisung.</li>
           </ul>
           <p className="mt-4"><strong>(3)</strong> Rückerstattungen erfolgen innerhalb von 14 Werktagen auf das Konto des Käufers, von dem die Zahlung erfolgte.</p>
+          <p><strong>(4)</strong> Fehlt bei der Überweisung die Bestellnummer, wird die Zahlung erst nach Klärung zugeordnet; dadurch kann sich eine Rückerstattung verzögern.</p>
+          <p><strong>(5)</strong> Die gesetzlichen Rechte des Käufers, insbesondere das Widerrufsrecht (§ 7) und die Gewährleistungsrechte (§ 9), bleiben unberührt.</p>
         </div>
       </section>
 
@@ -321,7 +322,7 @@ function GermanyContent() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">§ 9 Gewährleistung</h2>
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Es gelten die gesetzlichen Gewährleistungsrechte nach deutschem Recht (§§ 434 ff. BGB).</p>
-          <p><strong>(2)</strong> Sichtbare Mängel sind innerhalb von 5 Werktagen nach Lieferung schriftlich zu melden.</p>
+          <p><strong>(2)</strong> Ist der Käufer Unternehmer, sind offensichtliche Mängel innerhalb von 5 Werktagen nach Lieferung schriftlich zu melden. Für Verbraucher gelten ausschließlich die gesetzlichen Fristen; wir bitten Verbraucher lediglich, offensichtliche Transportschäden möglichst zeitnah zu melden. Das hat keine Auswirkung auf ihre gesetzlichen Rechte.</p>
         </div>
       </section>
 
@@ -346,14 +347,7 @@ function GermanyContent() {
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Es gilt deutsches Recht unter Ausschluss des UN-Kaufrechts.</p>
           <p><strong>(2)</strong> Zwingende Verbraucherschutzvorschriften des Aufenthaltsstaats des Käufers bleiben unberührt.</p>
-          <p>
-            <strong>(3)</strong> OS-Plattform der EU:{' '}
-            <a href="https://ec.europa.eu/consumers/odr/" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:text-blue-800 underline">
-              https://ec.europa.eu/consumers/odr/
-            </a>
-            <br />
-            Wir nehmen nicht an Verbraucherschlichtungsverfahren teil.
-          </p>
+          <p><strong>(3)</strong> Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>
         </div>
       </section>
 
@@ -361,7 +355,7 @@ function GermanyContent() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">§ 13 Schlussbestimmungen</h2>
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Unwirksame Klauseln werden durch gesetzliche Regelungen ersetzt.</p>
-          <p><strong>(2)</strong> AGB-Änderungen mit 4 Wochen Frist per E-Mail. Kein Widerspruch = Zustimmung.</p>
+          <p><strong>(2)</strong> Änderungen dieser AGB gelten nur für Bestellungen, die nach ihrer Veröffentlichung aufgegeben werden. Für bestehende Verträge bleibt die bei der Bestellung gültige Fassung maßgeblich.</p>
           <p><strong>(3)</strong> Gültig ab Datum der Veröffentlichung in der App.</p>
         </div>
       </section>
@@ -379,8 +373,8 @@ function AfrikaContentDE() {
         <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-900 mb-3 sm:mb-4">§ 1 Geltungsbereich und Vertragspartner</h2>
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Diese Allgemeinen Geschäftsbedingungen (nachfolgend "AGB") gelten einheitlich für alle Verträge, die über die digitale Plattform von GermanLink Business (GLB) zwischen dem Anbieter und Kunden mit Wohnsitz in der Republik Kongo (Congo-Brazzaville) (nachfolgend "Käufer") abgeschlossen werden.</p>
-          <p><strong>(2)</strong> Der Anbieter ist: GERMANLINK BUSINESS SARLU (Société à Responsabilité Limitée Unipersonnelle nach kongolesischem Recht), Geschäftsbezeichnung "GLB-Solar", mit Sitz in 336, rue Makita, Arrondissement 2 Bacongo, Brazzaville, Republik Kongo, vertreten durch die Alleingesellschafterin und Geschäftsführerin Rebeca Bahoumina. GLB-Solar verkauft und betreut unter der Marke "GermanLink Business (GLB)" Solar- und Energieprodukte aus Deutschland in der Republik Kongo.</p>
-          <p><strong>(3)</strong> Beschaffung in Deutschland (u. a. bei ADEMAX Deutschland GmbH &amp; Co. KG) und Export erfolgen durch die GermanLink Business GmbH i. G., Isernhagen, Deutschland, die die Plattform betreibt und die Ware an den Anbieter liefert. Die GermanLink Business GmbH ist nicht Vertragspartner des Käufers.</p>
+          <p><strong>(2)</strong> Der Anbieter ist: GERMANLINK BUSINESS SARLU (Société à Responsabilité Limitée Unipersonnelle nach kongolesischem Recht), Geschäftsbezeichnung "GLB-Solar", mit Sitz in 336, rue Makita, Arrondissement 2 Bacongo, Brazzaville, Republik Kongo, vertreten durch die Alleingesellschafterin und Geschäftsführerin Rebeca Bahoumina. GLB-Solar verkauft und betreut unter der Marke "GermanLink Business (GLB)" die über die Plattform angebotenen Produkte vom deutschen Markt in der Republik Kongo.</p>
+          <p><strong>(3)</strong> Bestellungen werden über die Plattform germanlinkbusiness.de aufgegeben und abgewickelt. Die Plattform wird von der GermanBusiness Link GmbH i. G., Isernhagen, Deutschland, betrieben, einer vom Anbieter rechtlich selbständigen Gesellschaft in Gründung; sie ist nicht Vertragspartner des Käufers. Der Anbieter übernimmt die Verzollung in der Republik Kongo und die Lieferung an den Käufer. Beschaffung und Transport organisiert der Anbieter mit seinen Partnern; deren Vertragsbeziehungen untereinander sind nicht Gegenstand dieser AGB.</p>
           <p><strong>(4)</strong> Installation, Wartung und technischer Vor-Ort-Service werden, soweit örtlich verfügbar, durch das Partnerunternehmen GBP Tech (Brazzaville) sowie weitere lokale Partner erbracht.</p>
           <p><strong>(5)</strong> Die AGB gelten in der zum Zeitpunkt der Bestellung gültigen Fassung. Entgegenstehende oder abweichende Bedingungen des Käufers werden nicht anerkannt, es sei denn, der Anbieter stimmt ihrer Geltung ausdrücklich schriftlich zu.</p>
           <p><strong>(6)</strong> Vertragssprachen sind Französisch, Lingala und Deutsch. Der Vertragstext wird vom Anbieter nicht gesondert gespeichert.</p>
@@ -393,7 +387,7 @@ function AfrikaContentDE() {
           <p><strong>(1)</strong> Die Darstellung von Produkten im Online-Shop stellt kein rechtlich bindendes Angebot dar, sondern einen unverbindlichen Katalog. Die Bestellung des Käufers ist ein verbindliches Angebot zum Abschluss eines Kaufvertrags.</p>
           <p><strong>(2)</strong> Nach Eingang der Bestellung erhält der Käufer eine automatische Bestellbestätigung mit eindeutiger Bestellnummer (Format: CEE-XXXXXXXXXX-XXXXXX). Diese Bestätigung stellt noch keine Annahme des Angebots dar.</p>
           <p><strong>(3)</strong> Der Kaufvertrag kommt zustande, sobald der Anbieter die Bestellung durch eine separate Auftragsbestätigung oder durch Bestätigung des Zahlungseingangs ausdrücklich annimmt. Der Anbieter behält sich vor, einzelne Bestellungen ohne Angabe von Gründen abzulehnen.</p>
-          <p><strong>(4)</strong> Transportkosten bis zum Lieferort, Zölle und Steuern ermittelt der Anbieter nach Eingang der Bestellung und teilt sie dem Käufer in der Auftragsbestätigung bzw. Rechnung mit. Bis zur Zahlung kann der Käufer die Bestellung ohne Kosten zurückziehen.</p>
+          <p><strong>(4)</strong> Transportkosten bis zum Lieferort, Zölle und Steuern werden dem Käufer vor Abschluss der Bestellung auf der Plattform angezeigt oder, soweit dies nicht möglich ist, spätestens in der Auftragsbestätigung bzw. Rechnung mitgeteilt. Bis zur Zahlung kann der Käufer die Bestellung ohne Kosten zurückziehen.</p>
         </div>
       </section>
 
@@ -406,6 +400,7 @@ function AfrikaContentDE() {
             <li><strong>Vollzahlung:</strong> 100 % des Gesamtbetrags werden vor Versand entrichtet.</li>
             <li><strong>Anzahlung (Teilzahlung):</strong> 50 % vor Versand; 50 % bei Lieferung.</li>
           </ul>
+          <p><strong>(2)</strong> Bietet der Anbieter auf der Plattform weitere Zahlungsarten an, werden diese bei der Bestellung angezeigt und gelten ergänzend.</p>
         </div>
         <h3 className="text-xl font-semibold text-gray-900 mb-3 mt-6">3.2 Direktzahlung auf das lokale GLB-Konto</h3>
         <div className="space-y-3 text-gray-700">
@@ -467,9 +462,9 @@ function AfrikaContentDE() {
             <li>Verzögerung liegt innerhalb der in § 4(2) genannten Frist.</li>
             <li>Verzögerung durch höhere Gewalt, Zoll oder Streik.</li>
             <li>Fehlerhafte Lieferadresse durch den Käufer.</li>
-            <li>Fehlende Referenznummer (Bestellnummer) bei der Einzahlung.</li>
           </ul>
           <p className="mt-4"><strong>(3)</strong> Rückerstattungen erfolgen innerhalb von 14 Werktagen auf das Ursprungskonto des Käufers, über das die Zahlung erfolgte.</p>
+          <p><strong>(4)</strong> Fehlt bei der Einzahlung die Bestellnummer, wird die Zahlung erst nach Klärung zugeordnet; dadurch kann sich eine Rückerstattung verzögern.</p>
         </div>
       </section>
 
@@ -525,7 +520,7 @@ function AfrikaContentDE() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">§ 13 Schlussbestimmungen</h2>
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Unwirksame Klauseln werden durch die jeweils anwendbaren gesetzlichen Regelungen ersetzt.</p>
-          <p><strong>(2)</strong> Änderungen dieser AGB werden den Käufern mit 4 Wochen Frist per E-Mail oder über die App mitgeteilt. Kein Widerspruch = Zustimmung.</p>
+          <p><strong>(2)</strong> Änderungen dieser AGB gelten nur für Bestellungen, die nach ihrer Veröffentlichung aufgegeben werden. Für bestehende Verträge bleibt die bei der Bestellung gültige Fassung maßgeblich.</p>
           <p><strong>(3)</strong> Gültig ab Datum der Veröffentlichung in der App.</p>
         </div>
       </section>
@@ -543,8 +538,8 @@ function AfrikaContentFR() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">§ 1 Champ d'application et parties contractantes</h2>
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Les présentes Conditions Générales de Vente (ci-après "CGV") s'appliquent uniformément à tous les contrats conclus via la plateforme numérique de GermanLink Business (GLB) entre le Prestataire et les clients résidant en République du Congo (Congo-Brazzaville) (ci-après "Acheteur").</p>
-          <p><strong>(2)</strong> Le Prestataire est : GERMANLINK BUSINESS SARLU (Société à Responsabilité Limitée Unipersonnelle de droit congolais), enseigne "GLB-Solar", dont le siège social se trouve au 336, rue Makita, arrondissement 2 Bacongo, Brazzaville, République du Congo, représentée par l'associée unique et gérante Rebeca Bahoumina. GLB-Solar vend et assure le service après-vente, sous la marque "GermanLink Business (GLB)", de produits solaires et énergétiques d'Allemagne en République du Congo.</p>
-          <p><strong>(3)</strong> L'approvisionnement en Allemagne (notamment auprès d'ADEMAX Deutschland GmbH &amp; Co. KG) et l'exportation sont assurés par GermanLink Business GmbH i. G., Isernhagen, Allemagne, qui exploite la plateforme et livre la marchandise au Prestataire. GermanLink Business GmbH n'est pas partie au contrat avec l'Acheteur.</p>
+          <p><strong>(2)</strong> Le Prestataire est : GERMANLINK BUSINESS SARLU (Société à Responsabilité Limitée Unipersonnelle de droit congolais), enseigne "GLB-Solar", dont le siège social se trouve au 336, rue Makita, arrondissement 2 Bacongo, Brazzaville, République du Congo, représentée par l'associée unique et gérante Rebeca Bahoumina. GLB-Solar vend et assure le service après-vente, sous la marque "GermanLink Business (GLB)", des produits du marché allemand proposés sur la plateforme, en République du Congo.</p>
+          <p><strong>(3)</strong> Les commandes sont passées et traitées via la plateforme germanlinkbusiness.de. La plateforme est exploitée par GermanBusiness Link GmbH i. G., Isernhagen, Allemagne, société juridiquement distincte du Prestataire et en cours de constitution, qui n'est pas partie au contrat avec l'Acheteur. Le Prestataire assure le dédouanement en République du Congo et la livraison à l'Acheteur. Il organise l'approvisionnement et le transport avec ses partenaires ; les relations contractuelles entre ces partenaires ne font pas l'objet des présentes CGV.</p>
           <p><strong>(4)</strong> L'installation, la maintenance et le service technique sur site sont assurés, dans la mesure de leur disponibilité locale, par le partenaire GBP Tech (Brazzaville) ainsi que d'autres partenaires locaux.</p>
           <p><strong>(5)</strong> Les CGV s'appliquent dans la version en vigueur au moment de la commande. Les conditions contraires ou divergentes de l'Acheteur ne sont pas reconnues, sauf accord écrit exprès du Prestataire.</p>
           <p><strong>(6)</strong> Les langues contractuelles sont le français, le lingala et l'allemand. Le texte du contrat n'est pas conservé séparément par le Prestataire.</p>
@@ -557,7 +552,7 @@ function AfrikaContentFR() {
           <p><strong>(1)</strong> La présentation des produits dans la boutique en ligne ne constitue pas une offre juridiquement contraignante, mais un catalogue non contraignant. La commande de l'Acheteur constitue une offre ferme de conclure un contrat d'achat.</p>
           <p><strong>(2)</strong> Après réception de la commande, l'Acheteur reçoit une confirmation automatique avec un numéro de commande unique (format : CEE-XXXXXXXXXX-XXXXXX). Cette confirmation ne constitue pas encore une acceptation de l'offre.</p>
           <p><strong>(3)</strong> Le contrat est conclu lorsque le Prestataire accepte expressément la commande par une confirmation séparée ou par la confirmation du paiement reçu. Le Prestataire se réserve le droit de refuser des commandes sans justification.</p>
-          <p><strong>(4)</strong> Les frais de transport jusqu'au lieu de livraison, les droits de douane et les taxes sont déterminés par le Prestataire après réception de la commande et communiqués à l'Acheteur dans la confirmation de commande ou la facture. Jusqu'au paiement, l'Acheteur peut retirer sa commande sans frais.</p>
+          <p><strong>(4)</strong> Les frais de transport jusqu'au lieu de livraison, les droits de douane et les taxes sont affichés à l'Acheteur sur la plateforme avant la validation de la commande ou, si cela n'est pas possible, communiqués au plus tard dans la confirmation de commande ou la facture. Jusqu'au paiement, l'Acheteur peut retirer sa commande sans frais.</p>
         </div>
       </section>
 
@@ -570,6 +565,7 @@ function AfrikaContentFR() {
             <li><strong>Paiement intégral :</strong> 100 % du montant total avant expédition.</li>
             <li><strong>Acompte :</strong> 50 % avant expédition ; 50 % à la livraison.</li>
           </ul>
+          <p><strong>(2)</strong> Si le Prestataire propose d'autres modes de paiement sur la plateforme, ils sont indiqués lors de la commande et s'appliquent en complément.</p>
         </div>
         <h3 className="text-xl font-semibold text-gray-900 mb-3 mt-6">3.2 Paiement direct sur le compte local de GLB</h3>
         <div className="space-y-3 text-gray-700">
@@ -605,7 +601,7 @@ function AfrikaContentFR() {
       <section className="mb-8">
         <h2 className="text-2xl font-bold text-gray-900 mb-4">§ 5 Retards de livraison</h2>
         <div className="space-y-3 text-gray-700">
-          <p><strong>(1)</strong> Des retards peuvent notamment survenir en raison de : dédouanement à Pointe-Noire, grèves, force majeure, mesures administratives, disponibilité des partenaires de transport et logistique .</p>
+          <p><strong>(1)</strong> Des retards peuvent notamment survenir en raison de : dédouanement à Pointe-Noire, grèves, force majeure, mesures administratives, disponibilité des partenaires de transport et de logistique.</p>
           <p><strong>(2)</strong> Si la marchandise est en transit ou si le Prestataire peut livrer dans un délai raisonnable, l'Acheteur n'a pas droit au remboursement du seul fait du retard.</p>
           <p><strong>(3)</strong> En cas de retard de plus de 3 semaines au-delà du délai maximum, le Prestataire informe l'Acheteur.</p>
           <p><strong>(4)</strong> Après mise en demeure raisonnable restée sans effet, l'Acheteur peut se rétracter du contrat si la livraison n'a pas eu lieu et si aucune des causes mentionnées au § 5(1) ne persiste.</p>
@@ -631,9 +627,9 @@ function AfrikaContentFR() {
             <li>Le retard est dans le délai mentionné au § 4(2).</li>
             <li>Retard dû à la force majeure, la douane ou une grève.</li>
             <li>Adresse de livraison incorrecte fournie par l'Acheteur.</li>
-            <li>Référence (numéro de commande) manquante lors du versement.</li>
           </ul>
           <p className="mt-4"><strong>(3)</strong> Les remboursements sont effectués sous 14 jours ouvrés vers le compte d'origine de l'Acheteur ayant servi au paiement.</p>
+          <p><strong>(4)</strong> Si le numéro de commande manque lors du versement, le paiement n'est attribué qu'après clarification ; un remboursement peut alors être retardé.</p>
         </div>
       </section>
 
@@ -689,7 +685,7 @@ function AfrikaContentFR() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">§ 13 Dispositions finales</h2>
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Les clauses invalides sont remplacées par les dispositions légales applicables.</p>
-          <p><strong>(2)</strong> Les modifications des présentes CGV sont communiquées aux Acheteurs avec un préavis de 4 semaines par e-mail ou via l'application. Absence d'opposition = acceptation.</p>
+          <p><strong>(2)</strong> Les modifications des présentes CGV s'appliquent uniquement aux commandes passées après leur publication. Pour les contrats en cours, la version en vigueur au moment de la commande reste applicable.</p>
           <p><strong>(3)</strong> Applicable à compter de la date de publication dans l'application.</p>
         </div>
       </section>
@@ -707,8 +703,8 @@ function AfrikaContentLN() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">§ 1 Wapi mibeko oyo esalema</h2>
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Mibeko oyo (tokobenga "Mibeko") esalema ndenge moko mpo na makontara nyonso oyo esalemaka na platforme ya GermanLink Business (GLB) na kati ya Mosalisi mpe ba clients oyo bafandaka na République du Congo (Congo-Brazzaville) (tokobenga "Mobii").</p>
-          <p><strong>(2)</strong> Mosalisi azali: GERMANLINK BUSINESS SARLU (Société à Responsabilité Limitée Unipersonnelle na mibeko ya Congo), enseigne "GLB-Solar", siège na yango ezali na 336, rue Makita, arrondissement 2 Bacongo, Brazzaville, République du Congo, emonisami na associée unique mpe gérante Rebeca Bahoumina. GLB-Solar etekaka mpe elandaka, na se ya marque "GermanLink Business (GLB)", biloko ya solaire mpe énergie ya Allemagne na République du Congo.</p>
-          <p><strong>(3)</strong> Kosomba biloko na Allemagne (na kati na yango ADEMAX Deutschland GmbH &amp; Co. KG) mpe kotinda yango esalemaka na GermanLink Business GmbH i. G., Isernhagen, Allemagne, oyo etambwisaka plateforme mpe epesaka biloko na Mosalisi. GermanLink Business GmbH ezali te partie ya kontara na Mobii.</p>
+          <p><strong>(2)</strong> Mosalisi azali: GERMANLINK BUSINESS SARLU (Société à Responsabilité Limitée Unipersonnelle na mibeko ya Congo), enseigne "GLB-Solar", siège na yango ezali na 336, rue Makita, arrondissement 2 Bacongo, Brazzaville, République du Congo, emonisami na associée unique mpe gérante Rebeca Bahoumina. GLB-Solar etekaka mpe elandaka, na se ya marque "GermanLink Business (GLB)", biloko ya zando ya Allemagne oyo ezali na plateforme, na République du Congo.</p>
+          <p><strong>(3)</strong> Ba commandes esalemaka mpe etambwisamaka na plateforme germanlinkbusiness.de. GermanBusiness Link GmbH i. G., Isernhagen, Allemagne, société mosusu oyo ekeseni na Mosalisi mpe ezali naino na constitution, etambwisaka plateforme; ezali te partie ya kontara na Mobii. Mosalisi asalaka douane na République du Congo mpe atindelaka Mobii biloko. Asalaka achat mpe transport elongo na ba partenaires na ye; makontara kati na ba partenaires yango ezali te na kati ya mibeko oyo.</p>
           <p><strong>(4)</strong> Installation, entretien mpe service technique na esika esalemaka, soki ezali possible na mboka, na partenaire GBP Tech (Brazzaville) mpe ba partenaires misusu ya mboka.</p>
           <p><strong>(5)</strong> Mibeko oyo esalema na version oyo ezali na tango ya commande. Mosalisi akosangisa mibeko oyo te soki akomeli ye na ndenge ya écriture.</p>
           <p><strong>(6)</strong> Maloba ya kontara: Français, Lingala mpe Allemand.</p>
@@ -721,7 +717,7 @@ function AfrikaContentLN() {
           <p><strong>(1)</strong> Kolakisa biloko na boutique ezali te offre ya loi, kaka catalogue ya informations. Commande ya Mobii ezali offre ya kosala kontara ya kozwa biloko.</p>
           <p><strong>(2)</strong> Soki commande eyei, Mobii akozwa confirmation na numéro ya commande (format: CEE-XXXXXXXXXX-XXXXXX). Confirmation oyo ezali te encore acceptation.</p>
           <p><strong>(3)</strong> Kontara esalemaka soki Mosalisi asangisi commande na confirmation to na confirmation ya kobiya. Mosalisi akoki koboya commande sans explication.</p>
-          <p><strong>(4)</strong> Frais ya transport tii esika ya livraison, ba droits ya douane mpe ba taxes, Mosalisi akotala yango nsima ya commande mpe akoyebisa Mobii na confirmation to na facture. Liboso ya kofuta, Mobii akoki kolongola commande na ye kozanga frais.</p>
+          <p><strong>(4)</strong> Frais ya transport tii esika ya livraison, ba droits ya douane mpe ba taxes, ekolakisama na Mobii na plateforme liboso asilisa commande, to soki ekoki te, ekoyebisama na ye na confirmation to na facture. Liboso ya kofuta, Mobii akoki kolongola commande na ye kozanga frais.</p>
         </div>
       </section>
 
@@ -734,6 +730,7 @@ function AfrikaContentLN() {
             <li><strong>Kobiya nyonso:</strong> 100% ya prix liboso ya kotindela.</li>
             <li><strong>Kobiya ndambu:</strong> 50% liboso ya kotindela; 50% na tango ya kozwa biloko.</li>
           </ul>
+          <p><strong>(2)</strong> Soki Mosalisi apesi ba ndenge mosusu ya kobiya na plateforme, ekolakisama na tango ya commande mpe Mobii akoki kosalela yango.</p>
         </div>
         <h3 className="text-xl font-semibold text-gray-900 mb-3 mt-6">3.2 Kobiya mbala moko na compte ya GLB na mboka na yo</h3>
         <div className="space-y-3 text-gray-700">
@@ -758,7 +755,7 @@ function AfrikaContentLN() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">§ 4 Mibeko ya kotindela</h2>
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Kotindela kaka na adresse oyo Mobii apesaki, na République du Congo.</p>
-          <p><strong>(2)</strong> Tango ya kolawa: mbala mingi mpoka 8 tii 14 soki kobiya esangisami, mpo na commande ya sika ewuti na Allemagne (fret maritime na Pointe-Noire, douane mpe distribution). Soki biloko ezali déjà na dépôt ya GLB na Pointe-Noire, tango ekokoma mokuse. Tango oyo ezali estimation; ezali te date ya sûr.</p>
+          <p><strong>(2)</strong> Tango ya kolawa: mbala mingi ba semaines 8 tii 14 soki kobiya esangisami, mpo na commande ya sika ewuti na Allemagne (fret maritime na Pointe-Noire, douane mpe distribution). Soki biloko ezali déjà na dépôt ya GLB na Pointe-Noire, tango ekokoma mokuse. Tango oyo ezali estimation; ezali te date ya sûr.</p>
           <p><strong>(3)</strong> Tango ebandi na mokolo ya confirmation ya kobiya.</p>
           <p><strong>(4)</strong> Ntango biloko esepelisami na transporteur to na partenaire ya mboka, obligation ya kotindela esalemi. Risque ekotela Mobii.</p>
           <p><strong>(5)</strong> Soki biloko etindelamaki, Mobii akozwa confirmation na informations ya tracking.</p>
@@ -771,7 +768,7 @@ function AfrikaContentLN() {
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Kotindela ekoki koleka tango na sababu lokola: douane na Pointe-Noire, grève, force majeure, ba mesures ya administration, disponibilité ya ba partenaires ya transport.</p>
           <p><strong>(2)</strong> Soki biloko ezali na nzela to Mosalisi akoki kotindela na tango ya malamu, Mobii azali na droit te ya kozwa mbongo na ye kaka mpo na koleka tango.</p>
-          <p><strong>(3)</strong> Soki kotindela ekoleka mpoka 3 sanza suka, Mosalisi akoyebisa Mobii.</p>
+          <p><strong>(3)</strong> Soki kotindela eleki tango ya suka na ba semaines koleka 3, Mosalisi akoyebisa Mobii.</p>
           <p><strong>(4)</strong> Soki kotindela esukaki te mpe moko ya ba raisons ya § 5(1) ezali te, Mobii akoki koboya kontara sima ya kopesa tango ya kolongo liboso.</p>
           <div className="bg-yellow-50 border-l-4 border-yellow-500 p-4 my-4 rounded-r">
             <p className="text-sm font-medium text-yellow-900"><strong>Liyebisi:</strong> Koleka tango kaka yango te epesaka droit ya kozwa mbongo soki kotindela ekoki kosalema naino.</p>
@@ -786,7 +783,7 @@ function AfrikaContentLN() {
           <ul className="list-disc ml-8 space-y-1">
             <li>Mosalisi akoki kotindela te (impossible definitif).</li>
             <li>Biloko ebungaki to epaswami na preuves.</li>
-            <li>Mosalisi ye moko asukisi commande mpo na libota na ye.</li>
+            <li>Mosalisi ye moko asukisi commande mpo na libunga na ye.</li>
             <li>Loi to juridiction elobeli kozongisa.</li>
           </ul>
           <p className="mt-4"><strong>(2)</strong> Mbongo ezongisama te soki:</p>
@@ -795,9 +792,9 @@ function AfrikaContentLN() {
             <li>Koleka tango ezali kaka na kati ya tango ya § 4(2).</li>
             <li>Koleka tango esalemaki na force majeure, douane to grève.</li>
             <li>Adresse oyo Mobii apesaki ezali ya ndenge te.</li>
-            <li>Référence (numéro ya commande) ezalaki te na tango ya kobiya.</li>
           </ul>
           <p className="mt-4"><strong>(3)</strong> Kozongisama ya mbongo esalemaka na mpoka ya 14 jours ya mosala, na compte oyo Mobii asalelaki mpo na kobiya.</p>
+          <p><strong>(4)</strong> Soki numéro ya commande ezali te na tango ya kobiya, mbongo ekotiama na commande kaka sima ya kotala malamu; yango ekoki koumisa kozongisama ya mbongo.</p>
         </div>
       </section>
 
@@ -853,12 +850,13 @@ function AfrikaContentLN() {
         <h2 className="text-2xl font-bold text-gray-900 mb-4">§ 13 Dispositions finales</h2>
         <div className="space-y-3 text-gray-700">
           <p><strong>(1)</strong> Ba clauses oyo ezali te na nguya ezali esanganisami na mibeko ya loi.</p>
-          <p><strong>(2)</strong> Modification ya mibeko oyo ekopesama na ba Mobii na préavis ya 4 sanza na email to na app. Soki koboya te = acceptation.</p>
+          <p><strong>(2)</strong> Ba modifications ya mibeko oyo esalemaka kaka mpo na ba commandes oyo esalemi sima ya publication na yango. Mpo na makontara oyo ezali déjà, version ya tango ya commande nde etikali.</p>
           <p><strong>(3)</strong> Esalema banda na mokolo ya publication na app.</p>
         </div>
       </section>
     </>
   );
 }
+
 
 
