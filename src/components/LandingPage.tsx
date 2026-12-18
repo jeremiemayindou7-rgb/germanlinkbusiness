@@ -27,8 +27,9 @@ interface LandingPageProps {
 
 type Language = 'de' | 'fr' | 'ln' | 'en';
 
-// Bild im Hero (rechts, hinter der gelben Schräge).
-const SOLAR_PILOT_PHOTO = '/glb-solar/startseite.jpg';
+// Bild rechts im Hero: Lagerhalle (wie in der früheren Version, Quelle: Unsplash).
+// Tipp: Bild herunterladen, unter /public/image/hero-lager.png ablegen und hier '/image/hero-lager.png' eintragen.
+const HERO_BG = 'https://images.unsplash.com/photo-1553413077-190dd305871c?w=1600&q=80';
 
 // Bilder der vier Kategorie-Kacheln. Fehlt ein Bild, bleibt eine farbige Fläche.
 const CATEGORY_IMAGES = [
@@ -313,8 +314,7 @@ const css = `
 .glb-nav button:hover { color: ${YELLOW}; }
 .glb-g4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
 .glb-g3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-.glb-hero-img { position: absolute; top: 0; right: 0; bottom: 0; width: 54%; height: 100%; object-fit: cover; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); background: #1A3358; }
-.glb-hero-stripe { position: absolute; top: 0; bottom: 0; right: 54%; width: 12px; margin-right: -7.5%; background: ${YELLOW}; transform: skewX(-22deg); }
+.glb-hero-img { position: absolute; top: 0; right: 0; bottom: 0; width: 54%; height: 100%; object-fit: cover; object-position: center; clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); background: #1A3358; }
 .glb-pc { display: flex; gap: 16px; text-align: left; background: #fff; border: 1px solid #E3E8F0; border-radius: 12px; padding: 16px; cursor: pointer; color: ${NAVY}; font: inherit; }
 .glb-pc:hover { border-color: ${YELLOW}; }
 .glb-pim { position: relative; flex: 0 0 36%; }
@@ -333,7 +333,6 @@ const css = `
   .glb-search { flex-basis: 100% !important; order: 4; }
   .glb-g4, .glb-g3 { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .glb-hero-img { position: relative; width: 100%; height: auto; aspect-ratio: 16 / 9; clip-path: none; display: block; }
-  .glb-hero-stripe { display: none; }
   .glb-hero-pad { padding: 24px 16px 28px !important; }
   .glb-pc { flex-direction: column; gap: 10px; padding: 10px; }
   .glb-pim { flex: none; width: 100%; }
@@ -515,8 +514,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
 
       {/* ── HERO ─────────────────────────────────────────────────────────────── */}
       <section style={{ position: 'relative', background: NAVY, overflow: 'hidden' }}>
-        <img className="glb-hero-img" src={SOLAR_PILOT_PHOTO} alt={t.hero.photoAlt} />
-        <div className="glb-hero-stripe" aria-hidden="true" />
+        <img className="glb-hero-img" src={HERO_BG} alt={t.hero.photoAlt} />
         <div className="glb-hero-pad" style={{ position: 'relative', maxWidth: 1440, margin: '0 auto', padding: '48px 4vw 52px' }}>
           <div style={{ maxWidth: 620, display: 'flex', flexDirection: 'column', gap: 18 }}>
             <h1 style={{ margin: 0, fontWeight: 900, fontSize: 'clamp(30px, 4.4vw, 56px)', lineHeight: 1.06, letterSpacing: '-0.01em', color: '#fff' }}>
