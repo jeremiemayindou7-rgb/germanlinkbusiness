@@ -1,10 +1,12 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X, Send, ThumbsUp, ThumbsDown, Minimize2, Package } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
 import { detectLanguage, type SupportedLanguage } from '../lib/detectLanguage';
-import { responses } from '../lib/chatbot-responses';
+import { responses, contactBlock } from '../lib/chatbot-responses';
+import { ProductDetail } from './ProductDetail';
 import { getProductField } from '../lib/translateProduct';
 
 // ─────────────────────────────────────────────
@@ -163,19 +165,21 @@ function detectIntent(message: string): Intent {
   ];
 
   const deliveryPatterns = [
-    'wie funktioniert', 'wie lange dauert', 'lieferzeit', 'versandkosten',
-    'livraison', 'délai', 'combien de temps',
-    'kotinda', 'kokabola ndenge nini',
+    'wie lange dauert', 'lieferzeit', 'lieferung', 'liefer', 'versand',
+    'livraison', 'livrer', 'délai', 'delai', 'combien de temps', 'expédition', 'expedition', 'fret',
+    'delivery', 'shipping', 'luftfracht',
+    'kotinda', 'kokabola',
   ];
 
   const paymentPatterns = [
-    'zahlung', 'bezahl', 'paiement', 'prix', 'kosten', 'lemfi', 'bank',
-    'mbongo', 'kofuta', 'ntalo', 'wie bezahl',
+    'zahlung', 'bezahl', 'rechnung', 'paiement', 'payer', 'facture', 'payment', 'invoice',
+    'lemfi', 'bank', 'mbongo', 'kofuta',
   ];
 
   const contactPatterns = [
-    'kontakt', 'telefon', 'email', 'sprechen', 'anrufen',
-    'contact', 'appeler', 'parler',
+    'kontakt', 'telefon', 'email', 'e-mail', 'sprechen', 'anrufen', 'kundenservice', 'kundendienst', 'whatsapp',
+    'contact', 'appeler', 'parler', 'service client', 'téléphone', 'telephone', 'joindre', 'assistance',
+    'customer service', 'support',
     'kosolola', 'lisalisi',
   ];
 
@@ -192,10 +196,11 @@ function detectIntent(message: string): Intent {
   if (containerPatterns.some(p => msg.includes(p))) return 'container_info';
   if (hasTrackingNumber || trackingPatterns.some(p => msg.includes(p))) return 'tracking';
   if (myOrderPatterns.some(p => msg.includes(p))) return 'my_orders';
-  if (productPatterns.some(p => msg.includes(p))) return 'product_search';
+  // Kontakt VOR Produktsuche, damit "service client" nie als Produktfrage gilt
+  if (contactPatterns.some(p => msg.includes(p))) return 'contact';
   if (deliveryPatterns.some(p => msg.includes(p))) return 'delivery_info';
   if (paymentPatterns.some(p => msg.includes(p))) return 'payment';
-  if (contactPatterns.some(p => msg.includes(p))) return 'contact';
+  if (productPatterns.some(p => msg.includes(p))) return 'product_search';
   if (greetingPatterns.some(p => msg.includes(p.toLowerCase()))) return 'greeting';
 
   // Alles andere → AI beantwortet mit App-Kontext
@@ -315,7 +320,7 @@ async function fetchNextContainers(): Promise<any[]> {
 }
 
 function buildContainerResponse(containers: any[], lang: SupportedLanguage): string {
-  const contact = '\n\n📧 info@germanlink.de\n📱 +49 175 5169452';
+  const contact = '\n\n' + contactBlock(lang);
 
   if (containers.length === 0) {
     const noData: Record<SupportedLanguage, string> = {
@@ -353,10 +358,10 @@ function buildContainerResponse(containers: any[], lang: SupportedLanguage): str
   };
 
   const footer: Record<SupportedLanguage, string> = {
-    de: '\n\nUm Ihre Bestellung rechtzeitig aufzunehmen, kontaktieren Sie uns!\n📧 info@germanlink.de',
-    fr: '\n\nPour inclure votre commande, contactez-nous!\n📧 info@germanlink.de',
-    ln: '\n\nPo na kotia commande na yo, bwela biso liboso!\n📧 info@germanlink.de',
-    en: '\n\nTo include your order in a container, contact us!\n📧 info@germanlink.de',
+    de: '\n\nUm Ihre Bestellung rechtzeitig aufzunehmen, kontaktieren Sie uns!\n' + contactBlock('de'),
+    fr: '\n\nPour inclure votre commande, contactez-nous!\n' + contactBlock('fr'),
+    ln: '\n\nPo na kotia commande na yo, bwela biso liboso!\n' + contactBlock('ln'),
+    en: '\n\nTo include your order in a container, contact us!\n' + contactBlock('en'),
   };
 
   return (header[lang] ?? header.fr) + lines.join('\n') + (footer[lang] ?? footer.fr);
@@ -385,8 +390,9 @@ function buildTrackingResponse(order: Order, lang: SupportedLanguage): { text: s
     quantity: i.quantity ?? i.qty ?? 1,
   }));
 
+  const totalLabel: Record<string, string> = { de: 'Gesamtbetrag', fr: 'Montant total', ln: 'Mbongo mobimba', en: 'Total' };
   const total = order.total_amount
-    ? `\n💶 Gesamtbetrag: **${Number(order.total_amount).toFixed(2)} €**`
+    ? `\n💶 ${totalLabel[lang] ?? 'Total'}: **${Number(order.total_amount).toFixed(2)} €**`
     : '';
 
   const texts: Record<SupportedLanguage, string> = {
@@ -411,10 +417,10 @@ function buildTrackingResponse(order: Order, lang: SupportedLanguage): { text: s
 
 function buildNotFoundResponse(number: string, lang: SupportedLanguage): string {
   const texts: Record<SupportedLanguage, string> = {
-    de: `❌ Ich konnte keine Bestellung oder Sendung mit der Nummer **${number}** finden.\n\nBitte prüfen Sie:\n• Ist die Nummer korrekt eingegeben?\n• Wurde die Bestellung unter einer anderen E-Mail aufgegeben?\n\nBei Fragen: 📧 info@germanlink.de | 📱 +49 175 5169452`,
-    fr: `❌ Je n'ai pas trouvé de commande avec le numéro **${number}**.\n\nVérifiez:\n• Le numéro est-il correct?\n• La commande a-t-elle été passée avec un autre email?\n\nContactez-nous: 📧 info@germanlink.de | 📱 +49 175 5169452`,
-    ln: `❌ Namonaki te commande na numéro **${number}**.\n\nSalela:\n• Numéro ezali malamu?\n• Commande esalémaki na email mosusu?\n\nBwela biso: 📧 info@germanlink.de | 📱 +49 175 5169452`,
-    en: `❌ No order found with number **${number}**.\n\nPlease check:\n• Is the number correct?\n• Was the order placed with a different email?\n\nContact us: 📧 info@germanlink.de | 📱 +49 175 5169452`,
+    de: `❌ Ich konnte keine Bestellung oder Sendung mit der Nummer **${number}** finden.\n\nBitte prüfen Sie:\n• Ist die Nummer korrekt eingegeben?\n• Wurde die Bestellung unter einer anderen E-Mail aufgegeben?\n\nBei Fragen:\n${contactBlock('de')}`,
+    fr: `❌ Je n'ai pas trouvé de commande avec le numéro **${number}**.\n\nVérifiez:\n• Le numéro est-il correct?\n• La commande a-t-elle été passée avec un autre email?\n\nContactez-nous:\n${contactBlock('fr')}`,
+    ln: `❌ Namonaki te commande na numéro **${number}**.\n\nSalela:\n• Numéro ezali malamu?\n• Commande esalémaki na email mosusu?\n\nBwela biso:\n${contactBlock('ln')}`,
+    en: `❌ No order found with number **${number}**.\n\nPlease check:\n• Is the number correct?\n• Was the order placed with a different email?\n\nContact us:\n${contactBlock('en')}`,
   };
   return texts[lang] ?? texts.fr;
 }
@@ -456,6 +462,90 @@ function buildUserOrdersSummary(orders: Order[], lang: SupportedLanguage): strin
 }
 
 // ─────────────────────────────────────────────
+// FESTE ANTWORTEN + PRODUKTSUCHE (nur Produktname)
+// ─────────────────────────────────────────────
+function getStaticResponse(intent: Intent, lang: SupportedLanguage): string | null {
+  switch (intent) {
+    case 'greeting':      return responses.greeting[lang];
+    case 'contact':       return responses.contact[lang];
+    case 'payment':       return responses.payment[lang];
+    case 'delivery_info': return responses.delivery[lang];
+    default:              return null;
+  }
+}
+
+const normalizeText = (s: string) =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+// Füllwörter, die NIE als Produktname zählen (alles ohne Akzente, klein)
+const STOPWORDS = new Set([
+  // FR
+  'veux','veut','voudrais','voulez','aimerais','souhaite','parler','service','client','clients','avez','vous','nous',
+  'pour','avec','dans','cherche','chercher','produit','produits','quel','quels','quelle','quelles','comment',
+  'combien','votre','notre','vendez','disponible','disponibles','bonjour','bonsoir','merci','liste','catalogue',
+  'commande','commander','prix','plait','est-ce','vente','autre','autres','dont','cette','ceci',
+  // DE
+  'mochte','moechte','suche','suchen','haben','gibt','eine','einen','einer','nicht','wollen','kann','konnen',
+  'welche','welches','bitte','danke','produkt','produkte','artikel','preis','kosten','zahlung','lieferung',
+  'kunden','kundenservice','mein','meine','ihnen','sortiment','verfugbar','hallo','guten',
+  // EN
+  'have','what','your','want','looking','please','product','products','price','available','order','with','from',
+  'that','this','there','about','need','would','like','could','hello','thanks',
+  // LN
+  'nazali','koluka','biloko','eloko','nalingi','ozali','pona','mpe','mpo','nyonso','banda','mbote',
+]);
+
+// Nur Namen vergleichen (nie Beschreibungen) und nur ganze Wörter
+function findProductByName(message: string, products: any[]): any | null {
+  const tokens = normalizeText(message)
+    .split(/[^a-z0-9]+/)
+    .filter(t => t.length >= 4 && !STOPWORDS.has(t));
+  if (tokens.length === 0) return null;
+
+  let best: any = null;
+  let bestScore = 0;
+
+  for (const p of products) {
+    const names = [p.name, p.name_de, p.name_fr, p.name_ln].filter(Boolean).map((n: string) => normalizeText(n));
+    if (names.length === 0) continue;
+    const nameWords = names.join(' ').split(/[^a-z0-9]+/).filter((w: string) => w.length >= 3);
+
+    let score = 0;
+    for (const t of tokens) {
+      const hit = nameWords.some((w: string) =>
+        w === t || (t.length >= 5 && w.length >= 5 && (w.startsWith(t) || t.startsWith(w)))
+      );
+      if (hit) score++;
+    }
+    if (score > bestScore) { best = p; bestScore = score; }
+  }
+  return best;
+}
+
+function buildProductReply(p: any, lang: SupportedLanguage): string {
+  const name = getProductField(p, 'name', lang as any) || p.name;
+  const desc = getProductField(p, 'description', lang as any) || p.description || '';
+  return responses.productFound[lang](name, p.sale_price, desc);
+}
+
+function toProductCard(p: any, lang: SupportedLanguage) {
+  return {
+    id: p.id,
+    name: getProductField(p, 'name', lang as any) || p.name,
+    price: Number(p.sale_price) || 0,
+    image: p.image_url || '',
+  };
+}
+
+// **fett** in Chat-Texten wirklich fett anzeigen (statt der Sternchen)
+const renderContent = (text: string) =>
+  text.split(/(\*\*[^*]+\*\*)/g).map((part, i) =>
+    part.length > 4 && part.startsWith('**') && part.endsWith('**')
+      ? <strong key={i}>{part.slice(2, -2)}</strong>
+      : <React.Fragment key={i}>{part}</React.Fragment>
+  );
+
+// ─────────────────────────────────────────────
 // COMPONENT
 // ─────────────────────────────────────────────
 export const ChatBot: React.FC = () => {
@@ -471,8 +561,7 @@ export const ChatBot: React.FC = () => {
   const [showProactive, setShowProactive] = useState(false);
   const [products, setProducts] = useState<any[]>([]);
   const [detectedLang, setDetectedLang] = useState<SupportedLanguage>('fr');
-  const [aiMode, setAiMode] = useState<'openai' | 'rule'>('rule');
-  const [unansweredCount, setUnansweredCount] = useState(0);
+  const [openProductId, setOpenProductId] = useState<string | null>(null);
   const [aiQuestionCount, setAiQuestionCount] = useState(0);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -489,7 +578,6 @@ export const ChatBot: React.FC = () => {
   useEffect(() => {
     loadChatHistory();
     fetchProducts();
-    detectAIMode();
 
     const proactiveTimer = setTimeout(() => {
       if (!isOpen && messages.length === 0) {
@@ -507,19 +595,6 @@ export const ChatBot: React.FC = () => {
 
   useEffect(() => { scrollToBottom(); }, [messages]);
   useEffect(() => { saveChatHistory(); }, [messages]);
-
-  // Server-seitiger Proxy übernimmt den eigentlichen OpenAI-Call (Supabase Edge Function
-  // "chat"). Client-seitig wird nur geprüft, ob KI-Modus grundsätzlich aktiv sein soll.
-  const detectAIMode = () => {
-    const openaiKey = import.meta.env.VITE_OPENAI_API_KEY;
-    if (openaiKey && openaiKey !== 'undefined' && openaiKey !== '') {
-      console.log('[ChatBot] ✅ KI-Modus aktiv (OpenAI via Supabase Edge Function)');
-      setAiMode('openai');
-    } else {
-      console.warn('[ChatBot] ⚠️ Kein API Key – Regelbasierter Modus');
-      setAiMode('rule');
-    }
-  };
 
   const loadChatHistory = () => {
     const stored = localStorage.getItem('chatbot_history');
@@ -610,32 +685,6 @@ export const ChatBot: React.FC = () => {
     return { handled: false };
   };
 
-  // ── Rule-based fallback ──
-  const getRuleBasedResponse = (message: string, intent: Intent, lang: SupportedLanguage): string => {
-    const msg = message.toLowerCase();
-
-    if (intent === 'greeting') return responses.greeting[lang];
-
-    const foundProduct = products.find(p => {
-      const fields = [p.name, p.name_de, p.name_fr, p.description, p.description_de, p.description_fr]
-        .filter(Boolean).map((f: string) => f.toLowerCase());
-      return fields.some(f => f.includes(msg) || f.split(' ').some((w: string) => w.length > 3 && msg.includes(w)));
-    });
-
-    if (foundProduct) {
-      const name = getProductField(foundProduct, 'name', lang as any);
-      const desc = getProductField(foundProduct, 'description', lang as any);
-      return responses.productFound[lang](name, foundProduct.sale_price, desc || 'Hochwertige Qualität');
-    }
-
-    if (intent === 'product_search') return responses.productNotFound[lang];
-    if (intent === 'payment') return responses.payment[lang];
-    if (intent === 'delivery_info') return responses.delivery[lang];
-    if (intent === 'contact') return responses.contact[lang];
-
-    return responses.default[lang];
-  };
-
   // ── Main send handler ──
   const handleSendMessage = async (text?: string) => {
     const messageText = (text || input).trim();
@@ -655,36 +704,44 @@ export const ChatBot: React.FC = () => {
     const lang = detectLanguage(messageText) as SupportedLanguage;
     setDetectedLang(lang);
     const intent = detectIntent(messageText);
-    console.log('[ChatBot] intent:', intent, '| lang:', lang, '| aiMode:', aiMode);
+    console.log('[ChatBot] intent:', intent, '| lang:', lang);
+
+    const reply = (content: string, extra: Partial<Message> = {}) =>
+      setMessages(prev => [...prev, {
+        id: `assistant_${Date.now()}`,
+        role: 'assistant',
+        content,
+        timestamp: new Date(),
+        ...extra,
+      }]);
 
     try {
-      // ── Step 1: Try to answer from Supabase data ──
+      // 1. Bestell-/Tracking-/Container-Daten aus Supabase
       const { handled, text: dataText, trackingCard } = await handleDataIntent(messageText, intent, lang);
-
       if (handled && dataText) {
-        setMessages(prev => [...prev, {
-          id: `assistant_${Date.now()}`,
-          role: 'assistant',
-          content: dataText,
-          timestamp: new Date(),
-          trackingCard,
-        }]);
-        setIsTyping(false);
+        reply(dataText, { trackingCard });
         return;
       }
 
-      // ── Step 2: Route to AI (via Supabase Edge Function) or rule-based ──
+      // 2. Feste, geprüfte Antworten: Kontakt, Zahlung, Lieferung, Begrüßung
+      const staticText = getStaticResponse(intent, lang);
+      if (staticText) {
+        reply(staticText);
+        return;
+      }
+
+      // 3. Produkt im Katalog – gesucht wird NUR im Produktnamen
+      if (intent === 'product_search' || intent === 'unknown') {
+        const found = findProductByName(messageText, products);
+        if (found) {
+          reply(buildProductReply(found, lang), { productCard: toProductCard(found, lang) });
+          return;
+        }
+      }
+
+      // 4. KI über die Supabase Edge Function "chat". Bei Fehler: sichere Standardantwort.
       let botResponse = '';
-
-      if (aiMode === 'rule') {
-        await new Promise(r => setTimeout(r, 700));
-        botResponse = getRuleBasedResponse(messageText, intent, lang);
-
-      } else {
-        // Serverseitiger Aufruf über deine bestehende Supabase Edge Function "chat".
-        // Sie hat ihre eigene Wissensdatenbank + Eskalationslogik, deshalb schicken
-        // wir nur message / sessionId / questionCount / language – kein eigener
-        // systemPrompt/history/Produktkatalog mehr, das würde ihr Format nicht treffen.
+      try {
         const { data, error } = await supabase.functions.invoke('chat', {
           body: {
             message: messageText,
@@ -693,57 +750,28 @@ export const ChatBot: React.FC = () => {
             language: toEdgeLanguage(lang),
           },
         });
-
         if (error) throw error;
         if (data?.error) throw new Error(data.error);
-        botResponse = data?.response ?? '';
+        botResponse = String(data?.response ?? '').trim();
+        if (!botResponse) throw new Error('empty response');
         setAiQuestionCount(prev => prev + 1);
+      } catch (aiErr) {
+        console.warn('[ChatBot] KI-Funktion nicht erreichbar, Standardantwort:', aiErr);
+        botResponse = intent === 'product_search' ? responses.productNotFound[lang] : responses.default[lang];
       }
 
-      // Product card matching
-      const productMatch = products.find(p => botResponse.toLowerCase().includes(p.name.toLowerCase()));
-
-      setMessages(prev => [...prev, {
-        id: `assistant_${Date.now()}`,
-        role: 'assistant',
-        content: botResponse,
-        timestamp: new Date(),
-        productCard: productMatch ? {
-          id: productMatch.id,
-          name: productMatch.name,
-          price: productMatch.sale_price,
-          image: productMatch.image_url || '',
-        } : undefined,
-      }]);
-
-      // Escalation logic
-      if (['kundenservice', 'service client', 'info@germanlink'].some(k => botResponse.toLowerCase().includes(k))) {
-        setUnansweredCount(prev => prev + 1);
-      }
-      if (unansweredCount >= 2) {
-        setTimeout(() => {
-          setMessages(prev => [...prev, {
-            id: `contact_${Date.now()}`,
-            role: 'assistant',
-            content: `Für persönliche Unterstützung:\n\n📧 info@germanlink.de\n📞 +49 175 5169452\n⏰ Mo–Fr 9–18 Uhr (MEZ)`,
-            timestamp: new Date(),
-          }]);
-          setUnansweredCount(0);
-        }, 1000);
-      }
+      const productMatch = products.find(p => p.name && botResponse.toLowerCase().includes(String(p.name).toLowerCase()));
+      reply(botResponse, { productCard: productMatch ? toProductCard(productMatch, lang) : undefined });
 
     } catch (err: any) {
       console.error('[ChatBot] Error:', err);
-      let msg = 'Kurze Störung – bitte versuchen Sie es erneut oder kontaktieren Sie uns:\n\n📧 info@germanlink.de\n📱 +49 175 5169452';
-      if (err?.message?.includes('401')) msg = 'Konfigurationsfehler. Unser Team wurde benachrichtigt.';
-      else if (err?.message?.includes('429')) msg = 'Zu viele Anfragen. Bitte kurz warten.';
-
-      setMessages(prev => [...prev, {
-        id: `error_${Date.now()}`,
-        role: 'assistant',
-        content: msg,
-        timestamp: new Date(),
-      }]);
+      const errorTexts: Record<SupportedLanguage, string> = {
+        de: 'Kurze Störung – bitte versuchen Sie es erneut oder kontaktieren Sie uns:',
+        fr: 'Petit souci technique – veuillez réessayer ou nous contacter :',
+        ln: 'Mpasi moke – meka lisusu to bwela biso :',
+        en: 'A short technical issue – please try again or contact us:',
+      };
+      reply(`${errorTexts[lang] ?? errorTexts.fr}\n\n${contactBlock(lang)}`);
     } finally {
       setIsTyping(false);
     }
@@ -853,7 +881,7 @@ export const ChatBot: React.FC = () => {
                       ? 'bg-green-600 text-white rounded-2xl rounded-br-none'
                       : 'bg-white text-gray-800 rounded-2xl rounded-bl-none shadow-md border border-gray-200'
                   } px-4 py-3`}>
-                    <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                    <p className="text-sm whitespace-pre-wrap">{renderContent(message.content)}</p>
                     <p className="text-xs mt-1 opacity-70">
                       {message.timestamp.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}
                     </p>
@@ -907,8 +935,13 @@ export const ChatBot: React.FC = () => {
                       <div className="flex-1">
                         <p className="font-semibold text-sm">{message.productCard.name}</p>
                         <p className="text-green-600 font-bold text-lg">{message.productCard.price.toFixed(2)} €</p>
-                        <button className="mt-1 bg-green-600 text-white text-xs px-3 py-1 rounded hover:bg-green-700 transition">
-                          {detectedLang === 'de' ? 'Jetzt anfragen' : detectedLang === 'fr' ? 'Commander' : 'Singa'}
+                        <button
+                          onClick={() => setOpenProductId(message.productCard!.id)}
+                          className="mt-1 bg-green-600 text-white text-xs px-3 py-1 rounded hover:bg-green-700 transition"
+                        >
+                          {detectedLang === 'de' ? 'Ansehen & bestellen' :
+                           detectedLang === 'fr' ? 'Voir & commander' :
+                           detectedLang === 'ln' ? 'Tala & somba' : 'View & order'}
                         </button>
                       </div>
                     </div>
@@ -1005,6 +1038,12 @@ export const ChatBot: React.FC = () => {
           </p>
         </div>
       )}
+
+      {/* Produktseite öffnet sich über dem Chat (Portal, damit nichts verdeckt) */}
+      {openProductId && createPortal(
+        <ProductDetail productId={openProductId} onClose={() => setOpenProductId(null)} />,
+        document.body
+      )}
     </>
   );
 
@@ -1037,4 +1076,5 @@ export const ChatBot: React.FC = () => {
     </div>
   );
 };
+
 

@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from 'react';
-import { X, ShoppingCart, Star, MessageCircle, Send, Lock, FileText } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { X, ShoppingCart, Star, FileText, ChevronDown, Truck, ShieldCheck, MessageCircle, CheckCircle } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
 import { supabase } from '../lib/supabase';
-import { chatWithProduct } from '../lib/openai';
-import { initializeOpenAI } from '../lib/openai';
 import { AuthModal } from './AuthModal';
 import { CheckoutModal } from './CheckoutModal';
 
@@ -40,12 +38,6 @@ interface Review {
   created_at: string;
 }
 
-interface ChatMessage {
-  role: string;
-  content: string;
-  timestamp: number;
-}
-
 interface ProductDetailProps {
   productId: string;
   onClose: () => void;
@@ -58,61 +50,74 @@ type UiLang = 'fr' | 'de' | 'ln' | 'en';
 const UI: Record<UiLang, {
   badgeOwn: string; badgeVendor: string; badgeEbay: string;
   ebayPriceNote: string; order: string; getQuote: string;
-  similar: string; nameAndPhoneRequired: string; waQuestion: string;
+  similar: string; nameAndPhoneRequired: string; infoTitle: string;
+  inStock: string; delivery: string; secure: string; support: string;
+  waButton: string; waQuestion: string;
 }> = {
   fr: {
     badgeOwn: 'Produit GLB', badgeVendor: 'Revendeur', badgeEbay: 'Import eBay',
     ebayPriceNote: 'Prix GLB, majoration de 20 % incluse', order: 'Commander',
-    getQuote: 'Obtenir le prix avec livraison', similar: '🔍 Produits similaires',
+    getQuote: 'Obtenir le prix avec livraison', similar: 'Produits similaires',
     nameAndPhoneRequired: 'Veuillez indiquer votre nom et votre numéro de téléphone.',
-    waQuestion: "Bonjour GLB-Solar, j'ai des questions sur le produit :",
+    infoTitle: 'Informations sur ce produit',
+    inStock: 'En stock', delivery: 'Livraison à domicile', secure: 'Paiement sur facture', support: 'Support WhatsApp',
+    waButton: 'Poser une question sur WhatsApp',
+    waQuestion: "Bonjour GLB-Solar, j'ai une question sur le produit :",
   },
   de: {
     badgeOwn: 'GLB Produkt', badgeVendor: 'Händler', badgeEbay: 'eBay Import',
     ebayPriceNote: 'GLB-Preis inkl. 20 % Aufschlag', order: 'Bestellen',
-    getQuote: 'Preis mit Lieferung erhalten', similar: '🔍 Ähnliche Produkte',
+    getQuote: 'Preis mit Lieferung erhalten', similar: 'Ähnliche Produkte',
     nameAndPhoneRequired: 'Bitte Name und Telefonnummer angeben.',
-    waQuestion: 'Guten Tag GLB-Solar, ich habe Fragen zum Produkt:',
+    infoTitle: 'Info zu diesem Artikel',
+    inStock: 'Auf Lager', delivery: 'Lieferung nach Hause', secure: 'Zahlung per Rechnung', support: 'WhatsApp-Support',
+    waButton: 'Frage per WhatsApp stellen',
+    waQuestion: 'Guten Tag GLB-Solar, ich habe eine Frage zum Produkt:',
   },
   ln: {
     badgeOwn: 'Produit GLB', badgeVendor: 'Mosombisi', badgeEbay: 'Import eBay',
     ebayPriceNote: 'Ntalo ya GLB, 20 % ebakisami', order: 'Somba',
-    getQuote: 'Zwa ntalo na livraison', similar: '🔍 Biloko ya ndenge moko',
+    getQuote: 'Zwa ntalo na livraison', similar: 'Biloko ya ndenge moko',
     nameAndPhoneRequired: 'Koma nkombo mpe numéro ya telefone na yo.',
-    waQuestion: 'Mbote GLB-Solar, nazali na mituna na produit oyo:',
+    infoTitle: 'Makambo na produit oyo',
+    inStock: 'Ezali', delivery: 'Kokɔtisa na ndako', secure: 'Kofuta na facture', support: 'Lisalisi na WhatsApp',
+    waButton: 'Senga na WhatsApp',
+    waQuestion: 'Mbote GLB-Solar, nazali na motuna na produit oyo:',
   },
   en: {
     badgeOwn: 'GLB product', badgeVendor: 'Dealer', badgeEbay: 'eBay import',
     ebayPriceNote: 'GLB price incl. 20% surcharge', order: 'Order',
-    getQuote: 'Get price with delivery', similar: '🔍 Similar products',
+    getQuote: 'Get price with delivery', similar: 'Similar products',
     nameAndPhoneRequired: 'Please enter your name and phone number.',
-    waQuestion: 'Hello GLB-Solar, I have questions about the product:',
+    infoTitle: 'About this item',
+    inStock: 'In stock', delivery: 'Home delivery', secure: 'Pay by invoice', support: 'WhatsApp support',
+    waButton: 'Ask a question on WhatsApp',
+    waQuestion: 'Hello GLB-Solar, I have a question about the product:',
   },
 };
 
-// WhatsApp von GLB-Solar in Brazzaville (gleiche Nummer wie auf /glb-solar)
-const GLB_WHATSAPP = '242067895509';
+// WhatsApp Business-Nummer von GLB (Deutschland, +49 157 35169452) – internationales Format ohne + und ohne 0
+const GLB_WHATSAPP = '4915735169452';
 
 // Entfernt HTML-Reste aus importierten Feldern, z. B. '<span itemprop="name">Diesel</span>'
 const stripHtml = (v?: string | null) => (v ?? '').replace(/<[^>]*>/g, '').trim();
 
-export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose }) => {
+export const ProductDetail: React.FC<ProductDetailProps> = ({ productId: initialProductId, onClose }) => {
+  // Interne ID: wechselt beim Klick auf ein ähnliches Produkt, ohne dass der Parent etwas tun muss
+  const [productId, setProductId] = useState(initialProductId);
+  useEffect(() => { setProductId(initialProductId); }, [initialProductId]);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [showInfo, setShowInfo] = useState(false);
+
   const { t, language, formatPrice } = useLanguage();
   const ui = UI[(['fr', 'de', 'ln', 'en'] as const).includes(language as UiLang) ? (language as UiLang) : 'fr'];
   const { user } = useAuth();
   const [product, setProduct] = useState<Product | null>(null);
   const [reviews, setReviews] = useState<Review[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showChat, setShowChat] = useState(false);
   const [showReviewForm, setShowReviewForm] = useState(false);
-  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
-  const [questionCount, setQuestionCount] = useState(0);
-  const [userQuestion, setUserQuestion] = useState('');
-  const [chatLoading, setChatLoading] = useState(false);
   const [averageRating, setAverageRating] = useState(0);
   const [showAuthModal, setShowAuthModal] = useState(false);
-  const [messageText, setMessageText] = useState('');
-  const [showMessageSent, setShowMessageSent] = useState(false);
   const [imageError, setImageError] = useState(false);
 
   // ── NEU: Galerie-Status ──────────────────────────────────────────────────
@@ -162,6 +167,20 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
   };
   const productName = pick('name');
   const productDescription = pick('description');
+
+  // Kurzbeschreibung oben (max. ~160 Zeichen, am Satzende abgeschnitten)
+  const shortDescription = (() => {
+    const text = productDescription.replace(/\s+/g, ' ').trim();
+    if (text.length <= 160) return text;
+    const cut = text.slice(0, 160);
+    const stop = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('! '), cut.lastIndexOf('? '));
+    return stop > 60 ? cut.slice(0, stop + 1) : cut.replace(/\s+\S*$/, '') + '…';
+  })();
+  // Ausklappbarer Bereich: ganze Beschreibung als Stichpunkte (ein Satz = ein Punkt)
+  const infoPoints = (productDescription.replace(/\s+/g, ' ').trim().match(/[^.!?]+[.!?]*/g) || [])
+    .map(x => x.trim())
+    .filter(x => x.length > 3);
+  const hasMoreInfo = productDescription.length > shortDescription.length;
   const localizedCategory = product
     ? stripHtml((product as unknown as Record<string, string | undefined>)[`category_${language}`]) ||
       stripHtml(product.category_fr)
@@ -176,17 +195,15 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
   useEffect(() => {
     fetchProductDetails();
     fetchReviews();
-    if (user) {
-      fetchChatHistory();
-      loadOpenAIKey();
-    }
-  }, [productId, user]);
+  }, [productId]);
 
   // Galerie zurücksetzen, wenn ein neues Produkt geladen wird
   useEffect(() => {
     setActiveImageIndex(0);
     setThumbErrors(new Set());
     setImageError(false);
+    setShowInfo(false);
+    scrollRef.current?.scrollTo({ top: 0, behavior: 'smooth' });
   }, [productId]);
 
   const fetchSimilarProducts = async (category: string) => {
@@ -196,15 +213,8 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
       .eq('stock_status', 'available')
       .eq('category', category)
       .neq('id', productId)
-      .limit(3);
+      .limit(2);
     setSimilarProducts(data || []);
-  };
-
-  const loadOpenAIKey = async () => {
-    try {
-      const { data } = await supabase.from('admin_settings').select('value').eq('key', 'openai_api_key').maybeSingle();
-      if (data?.value) initializeOpenAI(data.value);
-    } catch (error) { console.error('Error loading API key:', error); }
   };
 
   const fetchProductDetails = async () => {
@@ -229,41 +239,6 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
     } catch (error) { console.error('Error fetching reviews:', error); }
   };
 
-  const fetchChatHistory = async () => {
-    if (!user) return;
-    try {
-      const { data, error } = await supabase.from('product_chats').select('*').eq('product_id', productId).eq('user_id', user.id).maybeSingle();
-      if (error && error.code !== 'PGRST116') throw error;
-      if (data) { setChatMessages(data.messages || []); setQuestionCount(data.question_count || 0); }
-    } catch (error) { console.error('Error fetching chat history:', error); }
-  };
-
-  const handleAskQuestion = async () => {
-    if (!userQuestion.trim() || !product || !user) return;
-    if (questionCount >= 3) {
-      openWhatsApp();
-      return;
-    }
-    setChatLoading(true);
-    try {
-      const newUserMessage: ChatMessage = { role: 'user', content: userQuestion, timestamp: Date.now() };
-      const response = await chatWithProduct(productName, productDescription || '', chatMessages, userQuestion);
-      const newAssistantMessage: ChatMessage = { role: 'assistant', content: response, timestamp: Date.now() };
-      const updatedMessages = [...chatMessages, newUserMessage, newAssistantMessage];
-      const updatedCount = questionCount + 1;
-      const { data: existingChat } = await supabase.from('product_chats').select('id').eq('product_id', productId).eq('user_id', user.id).maybeSingle();
-      if (existingChat) {
-        await supabase.from('product_chats').update({ messages: updatedMessages, question_count: updatedCount }).eq('id', existingChat.id);
-      } else {
-        await supabase.from('product_chats').insert({ product_id: productId, user_id: user.id, messages: updatedMessages, question_count: updatedCount });
-      }
-      setChatMessages(updatedMessages);
-      setQuestionCount(updatedCount);
-      setUserQuestion('');
-    } catch (error: any) { alert(error.message || 'Erreur'); }
-    finally { setChatLoading(false); }
-  };
-
   const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!user || !product) return;
@@ -276,20 +251,6 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
       setShowReviewForm(false);
       setReviewForm({ rating: 5, comment: '', reviewer_name: '' });
       fetchReviews();
-    } catch (error: any) { alert(error.message); }
-  };
-
-  const handleSendMessage = async () => {
-    if (!user) { setShowAuthModal(true); return; }
-    if (!messageText.trim()) return;
-    try {
-      const { error } = await supabase.from('notifications').insert({
-        user_id: user.id, product_id: productId, type: 'message', message: messageText, read: false,
-      });
-      if (error) throw error;
-      setMessageText('');
-      setShowMessageSent(true);
-      setTimeout(() => setShowMessageSent(false), 3000);
     } catch (error: any) { alert(error.message); }
   };
 
@@ -390,13 +351,6 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
           <ShoppingCart className="w-5 h-5" />
           <span>{ui.order}</span>
         </button>
-        {user && (
-          <button onClick={() => setShowChat(!showChat)}
-            className="w-full flex items-center justify-center gap-2 py-3 bg-[#0A5EB0] hover:bg-[#00A86B] text-white rounded-lg font-bold transition text-sm">
-            <MessageCircle className="w-5 h-5" />
-            <span>{t('ask_question')}</span>
-          </button>
-        )}
       </div>
     );
   };
@@ -418,6 +372,7 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
     >
       {/* Mobile: slide up; Desktop: centered */}
       <div
+        ref={scrollRef}
         className="bg-white w-full sm:max-w-4xl rounded-t-2xl sm:rounded-2xl overflow-y-auto"
         style={{
           maxHeight: 'min(90dvh, calc(100dvh - 64px))',
@@ -497,10 +452,9 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
                 </div>
               )}
 
-              <div className="mb-3 sm:mb-4">
-                <h3 className="text-sm font-bold text-[#1C1C1C] mb-1">{t('description')}</h3>
-                <p className="text-gray-600 text-sm leading-relaxed line-clamp-4 sm:line-clamp-none whitespace-pre-line">{productDescription}</p>
-              </div>
+              {shortDescription && (
+                <p className="text-gray-600 text-sm leading-relaxed mb-3 sm:mb-4">{shortDescription}</p>
+              )}
 
               {/* Preis */}
               <div className="text-2xl sm:text-3xl font-bold text-[#00A86B] mb-3 sm:mb-4">
@@ -512,105 +466,62 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
                 )}
               </div>
 
+              {product.stock_status === 'available' && (
+                <div className="flex items-center gap-1.5 text-sm font-bold text-[#00A86B] -mt-2 mb-3 sm:mb-4">
+                  <CheckCircle className="w-4 h-4" />
+                  <span>{ui.inStock}</span>
+                </div>
+              )}
+
               <ActionButtons />
 
-              {/* Nachricht senden */}
-              {product.source_type !== 'ebay' && (
-                <div className="mt-3 sm:mt-4 bg-gray-50 border border-[#E5E5E5] rounded-lg p-3">
-                  <h3 className="text-sm font-bold text-[#1C1C1C] mb-2">{t('write_message')}</h3>
-                  {!user && (
-                    <div className="bg-[#F4B400] bg-opacity-10 border border-[#F4B400] rounded-lg p-2 mb-2 text-xs">
-                      <div className="flex items-center gap-2">
-                        <Lock className="w-4 h-4 text-[#1C1C1C] flex-shrink-0" />
-                        <span className="text-[#1C1C1C] font-bold">{t('login_anti_spam')}</span>
-                      </div>
-                    </div>
-                  )}
-                  {showMessageSent && (
-                    <div className="bg-[#00A86B] bg-opacity-10 text-[#00A86B] border border-[#00A86B] p-2 rounded-lg text-xs mb-2 font-bold">
-                      {t('message_sent_success')}
-                    </div>
-                  )}
-                  <textarea value={messageText} onChange={e => setMessageText(e.target.value)}
-                    placeholder={t('message_placeholder')} rows={2} disabled={!user}
-                    className="w-full px-3 py-2 border border-[#E5E5E5] rounded-lg disabled:bg-gray-100 resize-none text-sm mb-2" />
-                  <button onClick={handleSendMessage}
-                    className="w-full flex items-center justify-center gap-2 py-2.5 bg-[#F4B400] hover:bg-[#FF6F00] rounded-lg font-bold transition text-[#1C1C1C] text-sm">
-                    <MessageCircle className="w-4 h-4" />
-                    <span>{t('send_message')}</span>
-                  </button>
-                </div>
-              )}
+              {/* WhatsApp statt Nachrichtenformular: funktioniert immer, ohne Login */}
+              <button
+                type="button"
+                onClick={openWhatsApp}
+                className="w-full mt-3 flex items-center justify-center gap-2 py-2.5 border-2 border-[#25D366] text-[#128C7E] hover:bg-[#25D366] hover:text-white rounded-lg font-bold transition text-sm"
+              >
+                <MessageCircle className="w-4 h-4" />
+                <span>{ui.waButton}</span>
+              </button>
 
-              {/* Chat */}
-              {product.source_type !== 'ebay' && showChat && user && (
-                <div className="mt-3 border-2 border-[#0A5EB0] rounded-lg p-3">
-                  <div className="flex items-center justify-between mb-2">
-                    <h3 className="font-bold text-[#1C1C1C] text-sm">{t('chat_with_ai')}</h3>
-                    <span className="text-xs text-[#0099CC] font-medium">
-                      {t('questions_remaining').replace('{count}', String(3 - questionCount))}
-                    </span>
+              {/* Vertrauenszeile */}
+              <div className="mt-4 grid grid-cols-3 gap-2 text-center">
+                {[
+                  { Icon: Truck, label: ui.delivery },
+                  { Icon: ShieldCheck, label: ui.secure },
+                  { Icon: MessageCircle, label: ui.support },
+                ].map(({ Icon, label }) => (
+                  <div key={label} className="flex flex-col items-center gap-1 text-[11px] sm:text-xs text-gray-600 leading-tight">
+                    <Icon className="w-5 h-5 text-[#0A5EB0]" />
+                    <span>{label}</span>
                   </div>
-                  <div className="space-y-2 mb-2 max-h-40 overflow-y-auto">
-                    {chatMessages.map((msg, idx) => (
-                      <div key={idx} className={`p-2 rounded-lg text-xs ${msg.role === 'user' ? 'bg-[#0A5EB0] text-white ml-4' : 'bg-[#E5E5E5] text-[#1C1C1C] mr-4'}`}>
-                        {msg.content}
-                      </div>
-                    ))}
-                  </div>
-                  {questionCount < 3 ? (
-                    <div className="flex gap-2">
-                      <input type="text" value={userQuestion} onChange={e => setUserQuestion(e.target.value)}
-                        onKeyPress={e => e.key === 'Enter' && handleAskQuestion()}
-                        placeholder={t('type_your_question')} disabled={chatLoading}
-                        className="flex-1 px-3 py-2 border border-[#E5E5E5] rounded-lg text-sm" />
-                      <button onClick={handleAskQuestion} disabled={chatLoading || !userQuestion.trim()}
-                        className="px-3 py-2 bg-[#0A5EB0] text-white rounded-lg disabled:opacity-50">
-                        <Send className="w-4 h-4" />
-                      </button>
-                    </div>
-                  ) : (
-                    <button onClick={openWhatsApp}
-                      className="w-full py-2 bg-[#DC241F] text-white rounded-lg text-sm font-medium">
-                      {t('contact_support')}
-                    </button>
-                  )}
-                </div>
-              )}
+                ))}
+              </div>
             </div>
           </div>
 
-          {/* ── Ähnliche Produkte (nur für eBay, vor Reviews) ── */}
-          {product.source_type === 'ebay' && similarProducts.length > 0 && (
-            <div className="border-t pt-4 mb-4">
-              <h3 className="text-base font-bold text-[#1C1C1C] mb-3">
-                {ui.similar}
-              </h3>
-              <div className="grid grid-cols-3 gap-2">
-                {similarProducts.map(p => {
-                  const name = p[`name_${language}`] || p.name_fr || p.name;
-                  return (
-                    <div
-                      key={p.id}
-                      onClick={() => { /* reuse onViewDetails */ }}
-                      className="bg-gray-50 rounded-xl overflow-hidden border border-gray-200 cursor-pointer hover:border-[#0A5EB0] transition"
-                    >
-                      <div className="relative pb-[75%] bg-gray-100">
-                        <img
-                          src={p.image_url || '/glblogo.png'}
-                          alt={name}
-                          className="absolute inset-0 w-full h-full object-cover"
-                          onError={e => (e.currentTarget.src = '/glblogo.png')}
-                        />
-                      </div>
-                      <div className="p-2">
-                        <p className="text-xs font-semibold text-gray-800 line-clamp-2 leading-tight">{name}</p>
-                        <p className="text-xs font-bold text-[#0A5EB0] mt-1">{formatPrice(p.sale_price)}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+          {/* ── Info zu diesem Artikel (ausklappbar) ── */}
+          {hasMoreInfo && (
+            <div className="border-t pt-3 mb-4">
+              <button
+                type="button"
+                onClick={() => setShowInfo(v => !v)}
+                aria-expanded={showInfo}
+                className="w-full flex items-center justify-between py-2 text-left"
+              >
+                <span className="text-base sm:text-lg font-bold text-[#1C1C1C]">{ui.infoTitle}</span>
+                <ChevronDown className={`w-5 h-5 text-gray-500 transition-transform ${showInfo ? 'rotate-180' : ''}`} />
+              </button>
+              {showInfo && (
+                infoPoints.length > 1 ? (
+                  <ul className="list-disc pl-5 space-y-1.5 text-sm text-gray-700 leading-relaxed mt-1">
+                    {infoPoints.map((pt, i) => <li key={i}>{pt}</li>)}
+                  </ul>
+                ) : (
+                  <p className="text-sm text-gray-700 leading-relaxed mt-1 whitespace-pre-line">{productDescription}</p>
+                )
+              )}
             </div>
           )}
 
@@ -675,6 +586,41 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
               </div>
             )}
           </div>
+
+          {/* ── Ähnliche Produkte: 2 aus derselben Kategorie, ganz unten ── */}
+          {similarProducts.length > 0 && (
+            <div className="border-t pt-4 mt-6">
+              <h3 className="text-base sm:text-xl font-bold text-[#1C1C1C] mb-3">{ui.similar}</h3>
+              <div className="grid grid-cols-2 gap-3">
+                {similarProducts.map(p => {
+                  const name = stripHtml(p[`name_${language}`]) || stripHtml(p.name_fr) || stripHtml(p.name);
+                  return (
+                    <button
+                      type="button"
+                      key={p.id}
+                      onClick={() => setProductId(p.id)}
+                      className="text-left bg-white rounded-xl overflow-hidden border border-gray-200 hover:border-[#0A5EB0] hover:shadow-md transition"
+                    >
+                      <div className="relative pb-[75%] bg-gray-100">
+                        <img
+                          src={p.image_url || fallbackImage}
+                          alt={name}
+                          className="absolute inset-0 w-full h-full object-cover"
+                          onError={e => { e.currentTarget.src = fallbackImage; }}
+                        />
+                      </div>
+                      <div className="p-2.5">
+                        <p className="text-xs sm:text-sm font-semibold text-gray-800 line-clamp-2 leading-snug">{name}</p>
+                        <p className="text-sm sm:text-base font-bold text-[#00A86B] mt-1">
+                          {p.sale_price > 0 ? formatPrice(p.sale_price) : '–'}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
       </div>
       <AuthModal isOpen={showAuthModal} onClose={() => setShowAuthModal(false)} />
@@ -693,5 +639,6 @@ export const ProductDetail: React.FC<ProductDetailProps> = ({ productId, onClose
     </div>
   );
 };
+
 
 

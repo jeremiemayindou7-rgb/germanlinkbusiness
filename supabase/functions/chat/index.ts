@@ -43,29 +43,29 @@ const KNOWLEDGE_BASE = `
 ---
 
 ### Q2: How do I place an order?
-**[EN]** Browse our product catalog, add items to your cart, and proceed to checkout. You can pay securely using various payment methods. After confirmation, we'll process your order and arrange container shipping to Congo.
+**[EN]** Browse our product catalog, choose your product and place your order. Right after your order, you automatically receive an invoice by email. The payment options are listed on the invoice. Once we have received your payment, we deliver your order (see delivery times).
 
-**[FR]** Parcourez notre catalogue de produits, ajoutez des articles à votre panier et procédez au paiement. Vous pouvez payer en toute sécurité avec différentes méthodes de paiement. Après confirmation, nous traiterons votre commande et organiserons l'expédition par conteneur au Congo.
+**[FR]** Parcourez notre catalogue, choisissez votre produit et passez votre commande. Juste après la commande, vous recevez automatiquement une facture par email. Les moyens de paiement figurent sur la facture. Dès réception de votre paiement, nous livrons votre commande (voir les délais de livraison).
 
-**[LN]** Talá catalogue ya biloko na biso, bakisa biloko na panier na yo, mpe kende na paiement. Okoki kofuta na sécurité na ba méthodes ndenge na ndenge. Nsima ya confirmation, tokosala commande na yo mpe tokobongisa expédition ya container na Congo.
+**[LN]** Talá catalogue na biso, pona produit na yo mpe sala commande. Nsima ya commande, okozwa facture automatiquement na email. Ba moyens ya paiement ezali na facture. Soki tozwi paiement na yo, tokopesa commande na yo (talá ba délais ya livraison).
 
 ---
 
 ### Q3: What payment methods do you accept?
-**[EN]** We accept bank transfers, credit cards (Visa, Mastercard), and secure online payment systems. All transactions are encrypted and protected for your safety.
+**[EN]** Payment is made by invoice. After your order, the invoice is sent to you automatically by email, and the available payment options are stated on the invoice.
 
-**[FR]** Nous acceptons les virements bancaires, les cartes de crédit (Visa, Mastercard) et les systèmes de paiement en ligne sécurisés. Toutes les transactions sont cryptées et protégées pour votre sécurité.
+**[FR]** Le paiement se fait sur facture. Après votre commande, la facture vous est envoyée automatiquement par email et les moyens de paiement disponibles y sont indiqués.
 
-**[LN]** Tondimaka ba virements bancaires, ba cartes de crédit (Visa, Mastercard), mpe ba systèmes ya kofuta na internet oyo ebatelami. Ba transactions nyonso ezali cryptées mpe ebatelami pona sécurité na yo.
+**[LN]** Paiement esalemi na facture. Nsima ya commande na yo, facture etindami na yo automatiquement na email, mpe ba moyens ya paiement ezali na facture.
 
 ---
 
 ### Q4: How long does shipping take?
-**[EN]** Container shipping from Germany to Congo typically takes 4-8 weeks depending on the destination port and customs clearance. We provide tracking information and updates throughout the journey.
+**[EN]** The delivery time depends on where the product is in stock. Products in stock in Congo: delivery within up to 3 working days after we receive your payment. Products in stock in Germany: 4 to 8 weeks by container, or about 1 week by air freight. Freight costs are calculated according to the delivery location.
 
-**[FR]** L'expédition par conteneur depuis l'Allemagne vers le Congo prend généralement 4 à 8 semaines selon le port de destination et le dédouanement. Nous fournissons des informations de suivi et des mises à jour tout au long du trajet.
+**[FR]** Le délai de livraison dépend du lieu où le produit est en stock. Produits en stock au Congo : livraison jusqu'à 3 jours ouvrables après réception du paiement. Produits en stock en Allemagne : 4 à 8 semaines par conteneur, ou environ 1 semaine par fret aérien. Les frais de transport sont calculés selon le lieu de livraison.
 
-**[LN]** Expédition ya container banda Allemagne kino na Congo eumaka ntango mingi 4 kino 8 ba semaines selon port ya destination mpe dédouanement. Tozali kopesa ba informations ya kolanda mpe ba mises à jour na mobembo mobimba.
+**[LN]** Ntango ya livraison ezali selon esika produit ezali na stock. Biloko oyo ezali na stock na Congo : livraison kino mikolo 3 ya mosala nsima ya kozwa paiement. Biloko oyo ezali na stock na Allemagne : ba semaines 4 kino 8 na container, to semaine moko na fret aérien. Ba frais ya transport ebongisami selon esika ya livraison.
 
 ---
 
@@ -79,11 +79,11 @@ const KNOWLEDGE_BASE = `
 ---
 
 ### Q6: What is your return policy?
-**[EN]** Due to the nature of container shipping, returns are limited. If you receive damaged or incorrect items, contact us within 7 days with photos. We'll arrange replacement or refund according to our terms.
+**[EN]** Complaints must be reported within 7 days after you receive the goods. Please contact our support by email or WhatsApp within this period.
 
-**[FR]** En raison de la nature de l'expédition par conteneur, les retours sont limités. Si vous recevez des articles endommagés ou incorrects, contactez-nous dans les 7 jours avec des photos. Nous organiserons un remplacement ou un remboursement selon nos conditions.
+**[FR]** Les réclamations doivent être signalées dans les 7 jours suivant la réception de la marchandise. Veuillez contacter notre support par email ou WhatsApp pendant ce délai.
 
-**[LN]** Lokola expédition ya container ezali boye, ba retours ezali mingi te. Soki ozwi biloko oyo ebebi to biloko oyo ezali malamu te, benga biso na mikolo 7 na ba photos. Tokobongisa remplacement to remboursement selon ba conditions na biso.
+**[LN]** Ba réclamations esengeli kopesama na mikolo 7 nsima ya kozwa biloko. Benga support na biso na email to WhatsApp na ntango wana.
 
 ---
 
@@ -97,29 +97,29 @@ const KNOWLEDGE_BASE = `
 ---
 
 ### Q8: How can I track my order?
-**[EN]** After your order is confirmed, you'll receive a tracking number via email. You can use this to monitor your shipment's progress from Germany to Congo. We also send regular status updates.
+**[EN]** After your order, you receive a tracking number by email. Via the invoice you can check the status of your order at any time.
 
-**[FR]** Après confirmation de votre commande, vous recevrez un numéro de suivi par email. Vous pouvez l'utiliser pour suivre la progression de votre expédition de l'Allemagne au Congo. Nous envoyons également des mises à jour régulières.
+**[FR]** Après votre commande, vous recevez un numéro de suivi par email. Grâce à la facture, vous pouvez consulter à tout moment le statut de votre commande.
 
-**[LN]** Nsima ya confirmation ya commande na yo, okozwa numéro ya kolanda na email. Okoki kosalela yango pona kolanda progression ya expédition na yo banda Allemagne kino na Congo. Tozali kotinda mpe ba mises à jour ya mbala na mbala.
+**[LN]** Nsima ya commande na yo, okozwa numéro ya kolanda na email. Na nzela ya facture, okoki kotala statut ya commande na yo ntango nyonso.
 
 ---
 
 ### Q9: What products can I order?
-**[EN]** We offer a wide range of German products: industrial equipment, construction materials, electronics, automotive parts, machinery, tools, medical equipment, and quality consumer goods. Browse our catalog or request specific items.
+**[EN]** Our catalog has four categories: Solar & Energy, Agriculture & Agrotechnology, Refrigeration & Market Equipment, and Tools & Machines. Browse the catalog or contact us if you are looking for a specific item.
 
-**[FR]** Nous proposons une large gamme de produits allemands: équipements industriels, matériaux de construction, électronique, pièces automobiles, machines, outils, équipements médicaux et biens de consommation de qualité. Parcourez notre catalogue ou demandez des articles spécifiques.
+**[FR]** Notre catalogue comprend quatre catégories : Solaire & Énergie, Agriculture & Agrotechnique, Réfrigération & Équipement de marché, et Outils & Machines. Parcourez le catalogue ou contactez-nous si vous cherchez un article précis.
 
-**[LN]** Tozali na gamme monene ya biloko ya Allemagne: ba équipements industriels, ba matériaux ya botongami, électronique, ba pièces ya mituka, ba machines, ba outils, ba équipements médicaux mpe biloko ya consommation ya qualité. Talá catalogue na biso to senga biloko spécifiques.
+**[LN]** Catalogue na biso ezali na ba catégories 4 : Solaire & Énergie, Agriculture & Agrotechnique, Réfrigération & Équipement de marché, mpe Outils & Machines. Talá catalogue to benga biso soki ozali koluka produit moko ya sikisiki.
 
 ---
 
 ### Q10: Is my payment secure?
-**[EN]** Absolutely. We use industry-standard encryption (SSL/TLS) and secure payment gateways. Your financial information is never stored on our servers. All transactions comply with international security standards.
+**[EN]** You pay by invoice, so you do not enter any payment details on our website. The invoice is sent automatically by email after your order, and it lists the payment options.
 
-**[FR]** Absolument. Nous utilisons un cryptage standard (SSL/TLS) et des passerelles de paiement sécurisées. Vos informations financières ne sont jamais stockées sur nos serveurs. Toutes les transactions respectent les normes de sécurité internationales.
+**[FR]** Vous payez sur facture, vous n'avez donc aucune donnée de paiement à saisir sur notre site. La facture est envoyée automatiquement par email après votre commande et indique les moyens de paiement.
 
-**[LN]** Solo solo. Tozali kosalela cryptage standard (SSL/TLS) mpe ba passerelles ya paiement oyo ebatelami. Ba informations financières na yo ezali kobombama te na ba serveurs na biso. Ba transactions nyonso ezali kolanda ba normes ya sécurité internationales.
+**[LN]** Ofuti na facture, yango wana osengeli kokoma ba données ya paiement na site na biso te. Facture etindami automatiquement na email nsima ya commande mpe emonisi ba moyens ya paiement.
 
 ---
 
@@ -142,11 +142,11 @@ const KNOWLEDGE_BASE = `
 ---
 
 ### Q13: What are your business hours?
-**[EN]** Our customer support is available Monday to Friday, 9:00 AM to 6:00 PM (Central European Time). For urgent inquiries, email us at support@germanlink.business or WhatsApp: +49-XXX-XXXXXXX.
+**[EN]** Our customer support is available Monday to Friday, 9:00 AM to 6:00 PM (Central European Time). For urgent inquiries, email us at info@germanlinkbusiness.de or WhatsApp: Germany +49 157 35169452 / Congo +242 06 561 8265.
 
-**[FR]** Notre support client est disponible du lundi au vendredi, de 9h00 à 18h00 (heure d'Europe centrale). Pour les demandes urgentes, envoyez-nous un email à support@germanlink.business ou WhatsApp: +49-XXX-XXXXXXX.
+**[FR]** Notre support client est disponible du lundi au vendredi, de 9h00 à 18h00 (heure d'Europe centrale). Pour les demandes urgentes, envoyez-nous un email à info@germanlinkbusiness.de ou WhatsApp: Allemagne +49 157 35169452 / Congo +242 06 561 8265.
 
-**[LN]** Support na biso ya ba clients ezali disponible banda lundi kino vendredi, 9h00 kino 18h00 (heure ya Europe centrale). Pona ba demandes urgentes, tinda email na support@germanlink.business to WhatsApp: +49-XXX-XXXXXXX.
+**[LN]** Support na biso ya ba clients ezali disponible banda lundi kino vendredi, 9h00 kino 18h00 (heure ya Europe centrale). Pona ba demandes urgentes, tinda email na info@germanlinkbusiness.de to WhatsApp: Allemagne +49 157 35169452 / Congo +242 06 561 8265.
 
 ---
 
@@ -159,32 +159,35 @@ const KNOWLEDGE_BASE = `
 
 ---
 
-### Q15: How do customs and import taxes work?
-**[EN]** Customs duties and import taxes vary by country and product type. These are the buyer's responsibility. We provide all necessary documentation (invoices, certificates of origin) to facilitate smooth customs clearance. Consult local customs authorities for exact rates.
+### Q15: Incoterms, customs and import taxes
+**[EN]** For private customers we deliver under the Incoterm FCA. For business customers, the terms are agreed individually. For details, please contact our support.
 
-**[FR]** Les droits de douane et taxes d'importation varient selon le pays et le type de produit. Ceux-ci sont à la charge de l'acheteur. Nous fournissons toute la documentation nécessaire (factures, certificats d'origine) pour faciliter le dédouanement. Consultez les autorités douanières locales pour les tarifs exacts.
+**[FR]** Pour les clients particuliers, nous livrons selon l'Incoterm FCA. Pour les entreprises, les conditions sont convenues au cas par cas. Pour plus de détails, veuillez contacter notre support.
 
-**[LN]** Ba droits ya douane mpe ba taxes ya importation ekeseni selon mboka mpe type ya biloko. Yango ezali responsabilité ya mosombi. Tozali kopesa documentation nyonso oyo esengeli (ba factures, ba certificats ya origine) pona ko faciliter dédouanement. Tuna ba autorités douanières locales pona ba tarifs ya sikisiki.
+**[LN]** Pona ba clients particuliers, tozali kopesa selon Incoterm FCA. Pona ba entreprises, ba conditions ekosalama selon accord. Pona ba détails, benga support na biso.
 
 ---
 
 ### Q16: Contact Information
 **[EN]**
-- Email: support@germanlink.business
-- WhatsApp: +49-XXX-XXXXXXX
-- Address: GermanLink Business GmbH, Berlin, Germany
+- Email: info@germanlinkbusiness.de
+- WhatsApp: Germany +49 157 35169452 / Congo +242 06 561 8265
+- Germany: GermanBusiness Link GmbH, Burgwedlerstr. 156d, 30916 Isernhagen, Germany
+- Congo: GLB-Solar, Arrondissement 2 Bacongo, 336 rue Makita, Brazzaville, Congo-Brazzaville
 - Hours: Monday-Friday, 9:00-18:00 CET
 
 **[FR]**
-- Email: support@germanlink.business
-- WhatsApp: +49-XXX-XXXXXXX
-- Adresse: GermanLink Business GmbH, Berlin, Allemagne
+- Email: info@germanlinkbusiness.de
+- WhatsApp: Allemagne +49 157 35169452 / Congo +242 06 561 8265
+- Allemagne: GermanBusiness Link GmbH, Burgwedlerstr. 156d, 30916 Isernhagen, Allemagne
+- Congo: GLB-Solar, Arrondissement 2 Bacongo, 336 rue Makita, Brazzaville, Congo-Brazzaville
 - Horaires: Lundi-Vendredi, 9h00-18h00 CET
 
 **[LN]**
-- Email: support@germanlink.business
-- WhatsApp: +49-XXX-XXXXXXX
-- Adresse: GermanLink Business GmbH, Berlin, Allemagne
+- Email: info@germanlinkbusiness.de
+- WhatsApp: Allemagne +49 157 35169452 / Congo +242 06 561 8265
+- Allemagne: GermanBusiness Link GmbH, Burgwedlerstr. 156d, 30916 Isernhagen, Allemagne
+- Congo: GLB-Solar, Arrondissement 2 Bacongo, 336 rue Makita, Brazzaville, Congo-Brazzaville
 - Ba heures: Lundi-Vendredi, 9h00-18h00 CET
 `;
 
@@ -371,9 +374,9 @@ ${productCatalog ? `## CURRENT PRODUCT CATALOG (live, ${language}):\n${productCa
 
 function getSupportMessage(language: 'DE' | 'FR' | 'LN'): string {
   const messages = {
-    'DE': '\n\nFür weitere Unterstützung kontaktieren Sie bitte unseren Support:\n📧 support@germanlink.business\n📱 WhatsApp: +49-XXX-XXXXXXX',
-    'FR': '\n\nPour plus d\'assistance, veuillez contacter notre support:\n📧 support@germanlink.business\n📱 WhatsApp: +49-XXX-XXXXXXX',
-    'LN': '\n\nPona lisalisi mosusu, benga support na biso:\n📧 support@germanlink.business\n📱 WhatsApp: +49-XXX-XXXXXXX'
+    'DE': '\n\nFür weitere Unterstützung kontaktieren Sie bitte unseren Support:\n📧 info@germanlinkbusiness.de\n📱 WhatsApp: Deutschland +49 157 35169452 / Kongo +242 06 561 8265',
+    'FR': '\n\nPour plus d\'assistance, veuillez contacter notre support:\n📧 info@germanlinkbusiness.de\n📱 WhatsApp: Allemagne +49 157 35169452 / Congo +242 06 561 8265',
+    'LN': '\n\nPona lisalisi mosusu, benga support na biso:\n📧 info@germanlinkbusiness.de\n📱 WhatsApp: Allemagne +49 157 35169452 / Congo +242 06 561 8265'
   };
   return messages[language];
 }
@@ -446,4 +449,5 @@ Deno.serve(async (req: Request) => {
     );
   }
 });
+
 
