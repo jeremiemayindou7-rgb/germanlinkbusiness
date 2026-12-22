@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import {
   Search, ExternalLink, X, ChevronRight, CheckCircle,
   ShoppingBag, AlertCircle, Loader2, Link, ArrowRight,
-  Tag, Filter, ChevronDown, ShoppingCart,
+  Tag, Filter, ChevronDown, ShoppingCart, MessageCircle, Truck, ShieldCheck,
 } from 'lucide-react';
 import { useLanguage } from '../contexts/LanguageContext';
 import { useAuth } from '../contexts/AuthContext';
@@ -36,6 +36,7 @@ interface OccasionProduct {
   name_ln?: string;
   sale_price: number;
   image_url: string | null;
+  images?: string[] | null;
   condition: string;
   category_oe?: string;
   product_segment: string;
@@ -64,8 +65,12 @@ const OE_CONDITIONS: Record<string, { fr: string; de: string; ln: string; color:
 };
 
 // ── NOUVEAU : Modal de détails produit "Occasion d'Europe" ────────────────────
+// Markdown-Sterne und HTML aus Beschreibungen entfernen
+const cleanOE = (raw: string) =>
+  (raw || '').replace(/<[^>]*>/g, ' ').replace(/\*\*|__/g, '').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim();
+
 function OccasionProductModal({
-  product, lang, formatPrice, onClose, onAddToCart, addingId, addedId,
+  product, lang, formatPrice, onClose, onAddToCart, addingId, addedId, similar, onSelect,
 }: {
   product: OccasionProduct;
   lang: 'de' | 'fr' | 'ln';
@@ -74,124 +79,212 @@ function OccasionProductModal({
   onAddToCart: (id: string) => void;
   addingId: string | null;
   addedId: string | null;
+  similar: OccasionProduct[];
+  onSelect: (p: OccasionProduct) => void;
 }) {
   const fallback = '/glblogo.png';
+  const [infoOpen, setInfoOpen] = useState(false);
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const [activeImg, setActiveImg] = useState(0);
+  // Hauptbild zuerst, danach alle weiteren importierten Bilder (ohne Doppelte)
+  const gallery: string[] = Array.from(new Set(
+    [product.image_url, ...(Array.isArray(product.images) ? product.images : [])]
+      .filter((u): u is string => typeof u === 'string' && u.trim().length > 0)
+  ));
+  useEffect(() => {
+    setActiveImg(0);
+    setInfoOpen(false);
+    scrollRef.current?.scrollTo({ top: 0 });
+  }, [product.id]);
   const cond = OE_CONDITIONS[product.condition] || {
     fr: product.condition, de: product.condition, ln: product.condition,
     color: 'bg-gray-100 text-gray-600',
   };
 
-  const getName = (p: OccasionProduct) =>
-    (p[`name_${lang}` as keyof OccasionProduct] as string) || p.name || '';
+  const name = cleanOE((product[`name_${lang}` as keyof OccasionProduct] as string) || product.name || '');
+  const description = cleanOE((product[`description_${lang}` as keyof OccasionProduct] as string) || product.description || '');
 
-  const getDescription = (p: OccasionProduct) =>
-    (p[`description_${lang}` as keyof OccasionProduct] as string) || p.description || '';
-
-  const name = getName(product);
-  const description = getDescription(product);
+  // Kurzbeschreibung (max. 160 Zeichen, am Satzende) + Punkte für den aufklappbaren Bereich
+  const sentences = description.split(/(?<=[.!?])\s+|\n+/).map(x => x.trim()).filter(Boolean);
+  let shortDesc = '';
+  for (const sn of sentences) {
+    if ((shortDesc + ' ' + sn).trim().length > 160) break;
+    shortDesc = (shortDesc + ' ' + sn).trim();
+  }
+  if (!shortDesc && description) shortDesc = description.slice(0, 160).replace(/\s+\S*$/, '') + '…';
+  const infoPoints = sentences.filter(sn => !shortDesc.includes(sn));
+  const hasInfo = infoPoints.length > 0;
 
   const labels = {
-    de: { title: 'Produktdetails', priceLabel: 'Preis ab Deutschland', priceNote: 'Zzgl. Transport und Steuern. Die Endrechnung erhalten Sie nach der Bestellung von unserem Partner im Kongo.', condition: 'Zustand', source: 'Original-Angebot ansehen', add: 'In den Warenkorb', adding: 'Wird hinzugefügt...', added: 'In den Warenkorb!', desc: 'Beschreibung', noDesc: 'Keine Beschreibung verfügbar.' },
-    fr: { title: 'Détails du produit', priceLabel: 'Prix départ Allemagne', priceNote: 'Hors transport et taxes. Vous recevez la facture finale de notre partenaire au Congo après votre commande.', condition: 'État', source: "Voir l'annonce d'origine", add: 'Ajouter au panier', adding: '...', added: 'Ajouté au panier!', desc: 'Description', noDesc: 'Aucune description disponible.' },
-    ln: { title: 'Ba détails ya eloko', priceLabel: 'Prix banda Allemagne', priceNote: 'Transport mpe taxes ezali te na prix oyo. Partenaire na biso na Congo akopesa yo facture ya suka sima ya commande.', condition: 'Ezalela', source: "Talá annonce ya ebandeli", add: 'Tyá na panier', adding: '...', added: 'Ebakisami na panier!', desc: 'Description', noDesc: 'Description ezali te.' },
+    de: { title: 'Produktdetails', priceLabel: 'Preis ab Deutschland', priceNote: 'Zzgl. Transport und Steuern. Die Endrechnung erhalten Sie nach der Bestellung von unserem Partner im Kongo.', condition: 'Zustand', source: 'Original-Angebot ansehen', add: 'In den Warenkorb', adding: 'Wird hinzugefügt...', added: 'In den Warenkorb!', info: 'Infos zu diesem Artikel', similarTitle: 'Ähnliche Produkte', noDesc: 'Keine Beschreibung verfügbar.', wa: 'Frage per WhatsApp stellen', delivery: 'Lieferung nach Hause', invoice: 'Zahlung per Rechnung', support: 'WhatsApp-Support', waMsg: 'Hallo, ich interessiere mich für' },
+    fr: { title: 'Détails du produit', priceLabel: 'Prix départ Allemagne', priceNote: 'Hors transport et taxes. Vous recevez la facture finale de notre partenaire au Congo après votre commande.', condition: 'État', source: "Voir l'annonce d'origine", add: 'Ajouter au panier', adding: '...', added: 'Ajouté au panier!', info: 'Informations sur ce produit', similarTitle: 'Produits similaires', noDesc: 'Aucune description disponible.', wa: 'Poser une question sur WhatsApp', delivery: 'Livraison à domicile', invoice: 'Paiement sur facture', support: 'Support WhatsApp', waMsg: "Bonjour, je suis intéressé par" },
+    ln: { title: 'Ba détails ya eloko', priceLabel: 'Prix banda Allemagne', priceNote: 'Transport mpe taxes ezali te na prix oyo. Partenaire na biso na Congo akopesa yo facture ya suka sima ya commande.', condition: 'Ezalela', source: "Talá annonce ya ebandeli", add: 'Tyá na panier', adding: '...', added: 'Ebakisami na panier!', info: 'Ba informations ya eloko oyo', similarTitle: 'Biloko ya motindo moko', noDesc: 'Description ezali te.', wa: 'Senga na WhatsApp', delivery: 'Kokɔtisa na ndako', invoice: 'Kofuta na facture', support: 'Lisalisi na WhatsApp', waMsg: 'Mbote, nalingi' },
   }[lang];
+
+  const openWA = () => {
+    const msg = `${labels.waMsg}: ${name}${product.sale_price > 0 ? ' (' + formatPrice(product.sale_price) + ')' : ''}`;
+    window.open(`https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`, '_blank');
+  };
 
   return (
     <div
       style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, background: 'rgba(0,0,0,0.65)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0.75rem', paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom, 0.75rem))' }}
       onClick={e => { if (e.target === e.currentTarget) onClose(); }}
     >
-      <div style={{ background: 'white', width: '100%', maxWidth: '32rem', display: 'flex', flexDirection: 'column', borderRadius: '1rem', maxHeight: 'calc(100dvh - 96px)', overflow: 'hidden' }}>
+      <div style={{ background: 'white', width: '100%', maxWidth: '56rem', display: 'flex', flexDirection: 'column', borderRadius: '1rem', maxHeight: 'calc(100dvh - 96px)', overflow: 'hidden' }}>
         {/* Header */}
-        <div className="flex-shrink-0 flex items-start justify-between px-5 pt-5 pb-3 border-b border-gray-100">
-          <p className="text-base font-bold text-gray-900">{labels.title}</p>
+        <div className="flex-shrink-0 flex items-center justify-between px-5 pt-4 pb-3 border-b border-gray-100">
+          <p className="text-lg font-bold text-gray-900">{labels.title}</p>
           <button onClick={onClose} className="p-1.5 hover:bg-gray-100 rounded-xl transition">
-            <X size={18} className="text-gray-500" />
+            <X size={20} className="text-gray-700" />
           </button>
         </div>
 
-        {/* Contenu scrollable */}
-        <div className="px-5 pt-4 overflow-y-auto flex-1" style={{ WebkitOverflowScrolling: 'touch' as any }}>
-          {/* Image */}
-          <div className="relative w-full h-56 bg-gray-50 rounded-xl overflow-hidden mb-4">
-            <img
-              src={product.image_url || fallback}
-              alt={name}
-              className="w-full h-full object-cover"
-              onError={e => { (e.target as HTMLImageElement).src = fallback; }}
-            />
-            <span className={`absolute top-3 left-3 text-xs font-bold px-2.5 py-1 rounded-full ${cond.color}`}>
-              {cond[lang]}
-            </span>
-            <span className="absolute top-3 right-3 bg-white/90 text-xs font-bold px-2 py-1 rounded-full text-gray-700 shadow-sm">
-              🇩🇪
-            </span>
-          </div>
-
-          {/* Nom */}
-          <p className="text-base font-bold text-gray-900 mb-3">{name}</p>
-
-          {/* Prix + badge GLB */}
-          <div className="flex items-center justify-between mb-4">
+        {/* Scrollbarer Inhalt */}
+        <div ref={scrollRef} className="px-5 py-4 overflow-y-auto flex-1" style={{ WebkitOverflowScrolling: 'touch' as any }}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {/* Bilder */}
             <div>
+              <div className="relative w-full aspect-square bg-gray-50 rounded-xl overflow-hidden">
+                <img
+                  src={gallery[activeImg] || gallery[0] || fallback}
+                  alt={name}
+                  className="w-full h-full object-contain"
+                  onError={e => { (e.target as HTMLImageElement).src = fallback; }}
+                />
+                <span className="absolute top-3 right-3 bg-white/90 text-xs font-bold px-2 py-1 rounded-full text-gray-700 shadow-sm">🇩🇪</span>
+              </div>
+              {gallery.length > 1 && (
+                <div className="flex gap-2 mt-3 overflow-x-auto pb-1">
+                  {gallery.map((img, i) => (
+                    <button
+                      key={img + i}
+                      onClick={() => setActiveImg(i)}
+                      className={`flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden bg-gray-50 border-2 transition ${i === activeImg ? 'border-blue-600' : 'border-transparent hover:border-gray-300'}`}
+                    >
+                      <img src={img} alt="" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Infos rechts */}
+            <div>
+              <div className="flex items-center gap-2 mb-2 flex-wrap">
+                <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${cond.color}`}>{cond[lang]}</span>
+                <span className="flex items-center gap-1 bg-blue-700 text-white text-xs font-semibold px-2.5 py-1 rounded-full">
+                  <Tag size={11} /> GLB
+                </span>
+              </div>
+
+              <h2 className="text-xl md:text-2xl font-bold text-gray-900 mb-2">{name}</h2>
+
+              {shortDesc && <p className="text-sm text-gray-600 leading-relaxed mb-3">{shortDesc}</p>}
+
               <p className="text-xs text-gray-400 mb-0.5">{labels.priceLabel}</p>
-              <p className="text-2xl font-bold text-green-700">
+              <p className="text-3xl font-bold text-green-600 mb-1">
                 {product.sale_price > 0 ? formatPrice(product.sale_price) : '—'}
               </p>
+              <p className="text-xs text-gray-400 mb-4">{labels.priceNote}</p>
+
+              {addedId === product.id && (
+                <div className="mb-2 bg-green-50 text-green-700 text-xs font-semibold text-center py-1.5 rounded-lg">
+                  ✅ {labels.added}
+                </div>
+              )}
+              <button
+                onClick={() => onAddToCart(product.id)}
+                disabled={addingId === product.id}
+                className="w-full py-3 bg-green-600 hover:bg-green-700 disabled:opacity-60 text-white rounded-lg text-sm font-bold transition flex items-center justify-center gap-2"
+              >
+                {addingId === product.id ? <Loader2 size={16} className="animate-spin" /> : <ShoppingCart size={16} />}
+                {addingId === product.id ? labels.adding : labels.add}
+              </button>
+
+              <button
+                onClick={openWA}
+                className="w-full mt-2 py-3 border-2 border-green-500 text-green-700 hover:bg-green-50 rounded-lg text-sm font-bold transition flex items-center justify-center gap-2"
+              >
+                <MessageCircle size={16} /> {labels.wa}
+              </button>
+
+              <div className="grid grid-cols-3 gap-2 mt-4 text-center">
+                <div className="flex flex-col items-center gap-1 text-[11px] text-gray-600"><Truck size={18} className="text-blue-700" />{labels.delivery}</div>
+                <div className="flex flex-col items-center gap-1 text-[11px] text-gray-600"><ShieldCheck size={18} className="text-blue-700" />{labels.invoice}</div>
+                <div className="flex flex-col items-center gap-1 text-[11px] text-gray-600"><MessageCircle size={18} className="text-blue-700" />{labels.support}</div>
+              </div>
+
+              {product.source_url && (
+                <a
+                  href={product.source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-xs text-blue-600 underline underline-offset-2 mt-4"
+                >
+                  {labels.source} <ExternalLink size={12} />
+                </a>
+              )}
             </div>
-            <div className="flex items-center gap-1 bg-green-50 text-green-700 text-xs font-semibold px-2.5 py-1 rounded-full">
-              <Tag size={11} />
-              GLB
-            </div>
           </div>
 
-          <p className="text-xs text-gray-400 -mt-2 mb-4">{labels.priceNote}</p>
-
-          {/* État */}
-          <div className="flex justify-between px-3 py-2.5 bg-gray-50 rounded-xl mb-3">
-            <span className="text-sm text-gray-500">{labels.condition}</span>
-            <span className="text-sm font-semibold text-gray-800">{cond[lang]}</span>
-          </div>
-
-          {/* Description */}
-          <div className="mb-4">
-            <p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-1.5">{labels.desc}</p>
-            <p className="text-sm text-gray-600 leading-relaxed whitespace-pre-line">
-              {description || labels.noDesc}
-            </p>
-          </div>
-
-          {/* Lien vers l'annonce d'origine */}
-          {product.source_url && (
-            <a
-              href={product.source_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1 text-xs text-blue-600 underline underline-offset-2 mb-4"
+          {/* Aufklappbare Infos */}
+          <div className="border-t border-gray-100 mt-6">
+            <button
+              onClick={() => setInfoOpen(v => !v)}
+              className="w-full flex items-center justify-between py-4 text-left"
             >
-              {labels.source} <ExternalLink size={12} />
-            </a>
-          )}
-        </div>
+              <span className="text-base font-bold text-gray-900">{labels.info}</span>
+              <ChevronDown size={18} className={`text-gray-500 transition-transform ${infoOpen ? 'rotate-180' : ''}`} />
+            </button>
+            {infoOpen && (
+              <div className="pb-4 space-y-2">
+                <div className="flex justify-between px-3 py-2.5 bg-gray-50 rounded-xl">
+                  <span className="text-sm text-gray-500">{labels.condition}</span>
+                  <span className="text-sm font-semibold text-gray-800">{cond[lang]}</span>
+                </div>
+                {hasInfo ? (
+                  <ul className="list-disc pl-5 text-sm text-gray-600 space-y-1.5 leading-relaxed">
+                    {infoPoints.map((pt, i) => <li key={i}>{pt}</li>)}
+                  </ul>
+                ) : !shortDesc ? (
+                  <p className="text-sm text-gray-500">{labels.noDesc}</p>
+                ) : null}
+              </div>
+            )}
+          </div>
 
-        {/* Footer fixe avec bouton d'action */}
-        <div className="flex-shrink-0 px-5 pt-3 pb-5 border-t border-gray-100">
-          {addedId === product.id && (
-            <div className="mb-2 bg-green-50 text-green-700 text-xs font-semibold text-center py-1.5 rounded-lg">
-              ✅ {labels.added}
+          {/* Ähnliche Produkte (gleiche Kategorie) */}
+          {similar.length > 0 && (
+            <div className="border-t border-gray-100 pt-4 mt-2">
+              <p className="text-base font-bold text-gray-900 mb-3">{labels.similarTitle}</p>
+              <div className="grid grid-cols-2 gap-3">
+                {similar.map(sp => {
+                  const spName = cleanOE((sp[`name_${lang}` as keyof OccasionProduct] as string) || sp.name || '');
+                  return (
+                    <button
+                      key={sp.id}
+                      onClick={() => onSelect(sp)}
+                      className="text-left bg-white border border-gray-100 rounded-xl overflow-hidden hover:shadow-md transition"
+                    >
+                      <div className="h-28 bg-gray-50">
+                        <img
+                          src={sp.image_url || fallback}
+                          alt={spName}
+                          className="w-full h-full object-contain"
+                          onError={e => { (e.target as HTMLImageElement).src = fallback; }}
+                        />
+                      </div>
+                      <div className="p-2.5">
+                        <p className="text-xs font-semibold text-gray-900 line-clamp-2 min-h-[2rem]">{spName}</p>
+                        <p className="text-sm font-bold text-green-700 mt-1">{sp.sale_price > 0 ? formatPrice(sp.sale_price) : '—'}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           )}
-          <button
-            onClick={() => onAddToCart(product.id)}
-            disabled={addingId === product.id}
-            className="w-full py-2.5 bg-[#FF6F00] hover:bg-[#E66000] disabled:opacity-60 text-white rounded-xl text-sm font-semibold transition flex items-center justify-center gap-2"
-          >
-            {addingId === product.id
-              ? <Loader2 size={14} className="animate-spin" />
-              : <ShoppingCart size={14} />
-            }
-            {addingId === product.id ? labels.adding : labels.add}
-          </button>
         </div>
       </div>
     </div>
@@ -445,6 +538,10 @@ function OccasionEuropeSection({
           onAddToCart={handleAddToCart}
           addingId={addingId}
           addedId={addedId}
+          similar={products
+            .filter(x => x.id !== selectedOE.id && !!selectedOE.category_oe && x.category_oe === selectedOE.category_oe)
+            .slice(0, 2)}
+          onSelect={setSelectedOE}
         />
       )}
     </div>
@@ -1002,5 +1099,6 @@ export default function MarketplaceSearch() {
     </div>
   );
 }
+
 
 
