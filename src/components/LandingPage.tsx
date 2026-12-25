@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  X, ChevronDown, Search, ShoppingCart, Globe, ArrowRight,
+  ChevronDown, Search, ShoppingCart, Globe, ArrowRight,
   ShieldCheck, Handshake, Truck, Headphones, Sun, Tractor, Snowflake, Wrench,
 } from 'lucide-react';
 import { setPendingCategory, setPendingProduct } from '../lib/pendingCategory';
@@ -53,6 +53,7 @@ const CATEGORY_KEYS = [
 // Seiten der App (wie '#system' für GLB Solar)
 const VIEW_CATEGORIES = 'dashboard';   // Kategorieseite mit Produkten
 const VIEW_OCCASION = 'marketplace';   // Occasion d'Europe → /#marketplace
+const GLB_SOLAR_URL = '/glb-solar';    // Seite GLB-Solar Brazzaville (Menü + Partnerkarte)
 
 const LANG_LABELS: Record<Language, string> = { fr: 'Français', de: 'Deutsch', ln: 'Lingala', en: 'English' };
 
@@ -78,13 +79,6 @@ const translations = {
     },
     news: { title: 'Neuheiten', seeAll: 'Alle Neuheiten ansehen', badge: 'Neu', from: 'Ab', onRequest: 'Preis auf Anfrage', view: 'Produkt ansehen' },
     trust: ['Auswahl aus Deutschland & Europa', 'Neu & geprüfte Gebrauchtware', 'Lieferung nach Afrika', 'GLB-Kundenservice'],
-    energyDay: {
-      badge: 'Sonderevent',
-      title: 'GLB Energy Day',
-      subtitle: 'Erleben Sie live unser neues Solarsystem — jetzt Produktbroschüre ansehen',
-      cta: 'Broschüre ansehen',
-      close: 'Schließen',
-    },
     platform: {
       tag: 'Die Mission von GLB',
       title: 'Eine Brücke produziert nichts. Sie macht alles möglich.',
@@ -138,13 +132,6 @@ const translations = {
     },
     news: { title: 'Nouveautés', seeAll: 'Voir toutes les nouveautés', badge: 'Nouveau', from: 'À partir de', onRequest: 'Prix sur demande', view: 'Voir le produit' },
     trust: ['Sélection Allemagne & Europe', 'Neuf & Occasion contrôlée', "Livraison vers l'Afrique", 'Assistance GLB'],
-    energyDay: {
-      badge: 'Événement spécial',
-      title: 'GLB Energy Day',
-      subtitle: 'Découvrez en direct notre nouveau système solaire — voir la brochure produit',
-      cta: 'Voir la brochure',
-      close: 'Fermer',
-    },
     platform: {
       tag: 'La mission de GLB',
       title: 'Un pont ne produit rien. Il rend tout possible.',
@@ -198,13 +185,6 @@ const translations = {
     },
     news: { title: 'Biloko ya sika', seeAll: 'Tala biloko nyonso ya sika', badge: 'Ya sika', from: 'Kobanda', onRequest: 'Ntalo na demande', view: 'Tala eloko' },
     trust: ['Eponami na Allemagne & Europe', 'Ya sika & Occasion etalami', 'Livraison na Afrique', 'Lisalisi ya GLB'],
-    energyDay: {
-      badge: 'Événement ya spéciale',
-      title: 'GLB Energy Day',
-      subtitle: 'Mona na vivo système solaire ya sika na biso — tala brochure ya produit',
-      cta: 'Tala brochure',
-      close: 'Kanga',
-    },
     platform: {
       tag: 'Mission ya GLB',
       title: 'Pont esalaka eloko te. Esalaka ete nyonso ekoka kosalema.',
@@ -258,13 +238,6 @@ const translations = {
     },
     news: { title: 'New arrivals', seeAll: 'See all new arrivals', badge: 'New', from: 'From', onRequest: 'Price on request', view: 'View product' },
     trust: ['Selected in Germany & Europe', 'New & inspected used', 'Delivery to Africa', 'GLB support'],
-    energyDay: {
-      badge: 'Special event',
-      title: 'GLB Energy Day',
-      subtitle: 'See our new solar system live — view the product brochure now',
-      cta: 'View brochure',
-      close: 'Close',
-    },
     platform: {
       tag: 'The GLB mission',
       title: 'A bridge produces nothing. It makes everything possible.',
@@ -358,13 +331,11 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
   };
 
   const [language, setLanguage] = useState<Language>('fr');
-  const [showBrochure, setShowBrochure] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   const [query, setQuery] = useState('');
   const langRef = useRef<HTMLDivElement>(null);
   const [newProducts, setNewProducts] = useState<NewProduct[]>([]);
   const [newLoading, setNewLoading] = useState(true);
-  const BROCHURE_PAGE_COUNT = 10;
 
   useEffect(() => {
     const saved = localStorage.getItem('germanlink_language') as Language;
@@ -459,7 +430,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
             <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} style={{ color: YELLOW, borderBottomColor: YELLOW }}>{t.nav.home}</button>
             <button onClick={() => go(VIEW_CATEGORIES)}>{t.nav.products}</button>
             <button onClick={() => go(VIEW_OCCASION)}>{t.nav.occasion}</button>
-            <button onClick={() => go('system')}>{t.nav.solar}</button>
+            <button onClick={() => { window.location.href = GLB_SOLAR_URL; }}>{t.nav.solar}</button>
             <button onClick={() => go('seller')}>{t.nav.partner}</button>
           </nav>
 
@@ -622,63 +593,6 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
         </div>
       </section>
 
-      {/* ── ENERGY DAY / BROCHURE MODAL ─────────────────────────────────────── */}
-      {showBrochure && (
-        <div
-          onClick={() => setShowBrochure(false)}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 200,
-            background: 'rgba(5,10,20,0.88)',
-            display: 'flex', alignItems: 'flex-start', justifyContent: 'center',
-            padding: '2vh 1rem', overflowY: 'auto',
-          }}
-        >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              background: '#0a1628', border: '1px solid rgba(255,255,255,0.12)',
-              borderRadius: 8, width: '100%', maxWidth: 760,
-              margin: '0 auto',
-            }}
-          >
-            <div style={{
-              position: 'sticky', top: 0, zIndex: 2,
-              display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              padding: '1rem 1.3rem', background: 'rgba(10,22,40,0.97)',
-              backdropFilter: 'blur(8px)', borderBottom: '1px solid rgba(255,255,255,0.08)',
-              borderRadius: '8px 8px 0 0',
-            }}>
-              <span style={{ fontFamily: 'Georgia, serif', fontWeight: 900, color: '#F4B400', fontSize: '1.05rem' }}>
-                {t.energyDay.title}
-              </span>
-              <button
-                onClick={() => setShowBrochure(false)}
-                style={{ background: 'rgba(255,255,255,0.08)', border: 'none', borderRadius: 6, width: 34, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer' }}
-                aria-label={t.energyDay.close}
-              >
-                <X size={18} color="#f5f2eb" />
-              </button>
-            </div>
-
-            {/* Scrollbarer Broschüren-Inhalt */}
-            <div style={{ maxHeight: '82vh', overflowY: 'auto', padding: '0.75rem' }}>
-              {Array.from({ length: BROCHURE_PAGE_COUNT }, (_, i) => i + 1).map((pageNum) => (
-                <img
-                  key={pageNum}
-                  src={`/brochures/runhood-r5200/runhood-r5200-page-${pageNum}.png`}
-                  alt={`Runhood SOMMAR R5200 — Seite ${pageNum}`}
-                  style={{ width: '100%', display: 'block', marginBottom: '0.6rem', borderRadius: 4 }}
-                  loading="lazy"
-                />
-              ))}
-              <div style={{ display: 'flex', justifyContent: 'center', padding: '0.5rem 0 0.25rem', color: '#8fa3b8' }}>
-                <ChevronDown size={16} style={{ opacity: 0.5 }} />
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
       {/* ── GLB PLATTFORM · Mission, Engagements, Partner ────────────────────── */}
       <section id="how" style={{ padding: 'clamp(2.5rem,6vw,6rem) 4vw', background: '#071020' }}>
         <div style={{ fontSize: '0.72rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#F4B400', fontWeight: 600, marginBottom: '0.75rem' }}>{t.platform.tag}</div>
@@ -700,7 +614,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
 
         {/* Nos partenaires locaux: nur der erste ist aktiv. Weitere Partner hier nach demselben Muster ergänzen. */}
         <div style={{ fontSize: '0.72rem', letterSpacing: '0.18em', textTransform: 'uppercase', color: '#F4B400', fontWeight: 600, marginBottom: '0.9rem' }}>{t.platform.partnersTag}</div>
-        <div id="categories" className="glb-g3" style={{ marginBottom: 'clamp(1.5rem,4vw,2.5rem)' }}>
+        <div id="partners" className="glb-g3" style={{ marginBottom: 'clamp(1.5rem,4vw,2.5rem)' }}>
           {t.platform.partners.map((partner, i) => {
             const isActive = i === 0;
             const content = (
@@ -714,7 +628,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
             );
             const cardStyle: React.CSSProperties = { display: 'flex', flexDirection: 'column', gap: '0.5rem', textAlign: 'left', borderRadius: 8, padding: '1.5rem', font: 'inherit', color: 'inherit' };
             return isActive ? (
-              <button key={i} className="glb-partner" onClick={() => go('system')} style={{ ...cardStyle, background: 'rgba(244,180,0,0.06)', border: '1.5px solid rgba(244,180,0,0.55)', cursor: 'pointer' }}>
+              <button key={i} className="glb-partner" onClick={() => { window.location.href = GLB_SOLAR_URL; }} style={{ ...cardStyle, background: 'rgba(244,180,0,0.06)', border: '1.5px solid rgba(244,180,0,0.55)', cursor: 'pointer' }}>
                 {content}
               </button>
             ) : (
@@ -780,4 +694,5 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onGetStarted, onNaviga
     </div>
   );
 };
+
 
